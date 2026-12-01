@@ -13,6 +13,8 @@ export interface TemplateVersionEntry {
 }
 
 export interface CAFTemplate {
+  documentRequirements?: { code: string; label: string; required: boolean }[];
+  category?: string;
   id: string;
   name: string;
   description: string;
@@ -64,11 +66,15 @@ export interface CustomerApplicationForm {
   templateValues?: Record<string, string>;
   history?: {
     id: string;
-    action: 'submitted' | 'resubmitted' | 'status_changed';
+    action: string;
     at: string;
-    status: CAFStatus;
+    status?: string;
     files?: string[];
     reason?: string;
+    actorId?: string;
+    actorName?: string;
+    node?: string;
+    reference?: string;
   }[];
   templateVersionId?: string;
   templateSnapshot?: PrepaidTemplate;

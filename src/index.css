@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
 @import "./blueprintPaper.css";
 
 /* Avoid loading fonts from fonts.googleapis.com — blocked or very slow in some networks,

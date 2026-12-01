@@ -2,6 +2,223 @@
   "cafs": [
     {
       "blueprintSnapshot": {
+        "id": "TPL-IND-PRE-001",
+        "name": "Individual Prepaid SIM Registration",
+        "description": "Register and activate a new individual prepaid SIM.",
+        "customerType": "Individual",
+        "businessType": "SIM Registration",
+        "channel": "Direct",
+        "product": "Prepaid Mobile",
+        "isActive": true,
+        "lastModified": "2026-09-18T08:00:00Z",
+        "fields": [
+          {
+            "id": "fullName",
+            "label": "Legal name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "idType",
+            "label": "ID type",
+            "type": "select",
+            "required": true,
+            "options": [
+              "National ID",
+              "Tazkira",
+              "Passport"
+            ]
+          },
+          {
+            "id": "idNumber",
+            "label": "ID number",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "contactNumber",
+            "label": "Contact number",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "address",
+            "label": "Address",
+            "type": "textarea",
+            "required": true
+          },
+          {
+            "id": "planName",
+            "label": "Selected plan",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "serviceDelivery",
+            "label": "SIM or delivery option",
+            "type": "text",
+            "required": false
+          },
+          {
+            "id": "initialRecharge",
+            "label": "Initial recharge and currency",
+            "type": "text",
+            "required": false
+          },
+          {
+            "id": "validity",
+            "label": "Plan validity",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "termsAndConditions": "<h1>Individual Prepaid SIM Registration</h1><p class=\"caf-document-purpose\">Register and activate a new individual prepaid SIM.</p><h2>Applicant</h2><table><tbody><tr><th>Legal name</th><td>{{fullName}}</td></tr><tr><th>ID type</th><td>{{idType}}</td></tr><tr><th>ID number</th><td>{{idNumber}}</td></tr><tr><th>Contact number</th><td>{{contactNumber}}</td></tr><tr><th>Address</th><td>{{address}}</td></tr></tbody></table><h2>Service request</h2><table><tbody><tr><th>Selected plan</th><td>{{planName}}</td></tr><tr><th>SIM or delivery option</th><td>{{serviceDelivery}}</td></tr><tr><th>Initial recharge and currency</th><td>{{initialRecharge}}</td></tr><tr><th>Plan validity</th><td>{{validity}}</td></tr></tbody></table><h2>Processing notes</h2><p>Verify the subscriber identity before activation. Confirm recharge, included allowances, validity and rates outside the allowance before purchase. Service may pause when balance or validity expires. Recharge and service support are available through the provider’s published channels.</p><h2>Declaration and signatures</h2><p>I confirm that the information supplied is accurate and that I have reviewed the selected service and order summary.</p><table class=\"caf-signature-table\"><tbody><tr><th>Subscriber / authorized representative</th><th>Service representative</th></tr><tr><td>Signature</td><td>Signature</td></tr><tr><td>Date</td><td>Date</td></tr></tbody></table>",
+        "isFullPageTerms": false,
+        "documentRequirements": [
+          {
+            "code": "identity",
+            "label": "Identity document",
+            "required": true
+          },
+          {
+            "code": "signed-agreement",
+            "label": "Signed application / service agreement",
+            "required": true
+          }
+        ],
+        "lifecycle": "active"
+      },
+      "templateValues": {
+        "idType": "National ID",
+        "fullName": "Local Process Verification",
+        "idNumber": "SYNTHETIC-2026-001",
+        "contactNumber": "0700000000",
+        "address": "Local verification address",
+        "planName": "Prepaid verification plan"
+      },
+      "customerType": "Individual",
+      "fullName": "Local Process Verification",
+      "idType": "National ID",
+      "idNumber": "SYNTHETIC-2026-001",
+      "contactNumber": "0700000000",
+      "address": "Local verification address",
+      "serviceType": "Prepaid",
+      "planName": "Prepaid verification plan",
+      "createdBy": "USR-ADMIN-001",
+      "createdByUsername": "admin",
+      "documents": [
+        {
+          "id": "FILE-96dad3be-2f94-445d-bec4-e1b5136e56fd",
+          "requirementCode": "identity",
+          "name": "workflow-verification.pdf",
+          "type": "identity",
+          "uploadDate": "2026-12-01",
+          "status": "Unverified",
+          "fileId": "FILE-96dad3be-2f94-445d-bec4-e1b5136e56fd"
+        },
+        {
+          "id": "FILE-b7db8dd8-ee40-4dcb-9e26-6da235f8920b",
+          "requirementCode": "signed-agreement",
+          "name": "workflow-verification.pdf",
+          "type": "signed-agreement",
+          "uploadDate": "2026-12-01",
+          "status": "Unverified",
+          "fileId": "FILE-b7db8dd8-ee40-4dcb-9e26-6da235f8920b"
+        },
+        {
+          "id": "FORM-1796091749588",
+          "requirementCode": "application-form",
+          "name": "Individual Prepaid SIM Registration",
+          "type": "Application form",
+          "uploadDate": "2026-12-01",
+          "status": "Unverified"
+        }
+      ],
+      "status": "Archived",
+      "submissionDate": "2026-12-01T02:22:29.588Z",
+      "workflow": {
+        "flowId": "DEFAULT",
+        "version": 1,
+        "index": 1,
+        "steps": [
+          {
+            "name": "Document review",
+            "role": "auditor",
+            "assigneeIds": [
+              "USR-AUDIT-001"
+            ],
+            "status": "Approved",
+            "completedAt": "2026-12-01T02:23:32.776Z",
+            "actorId": "USR-AUDIT-001"
+          }
+        ]
+      },
+      "id": "CAF-2026-046",
+      "history": [
+        {
+          "id": "e2918dd5-fd36-489a-98bd-e4a3e3ea485b",
+          "action": "submitted",
+          "at": "2026-12-01T02:22:29.594Z",
+          "status": "Pending",
+          "files": [
+            "workflow-verification.pdf",
+            "workflow-verification.pdf",
+            "Individual Prepaid SIM Registration"
+          ]
+        },
+        {
+          "id": "06c2bf46-9253-4359-a4b3-d6e6991d3b37",
+          "action": "step_approved",
+          "at": "2026-12-01T02:23:32.776Z",
+          "actorId": "USR-AUDIT-001",
+          "actorName": "Sayed Yusuf Ahmadi",
+          "node": "Document review",
+          "reason": "",
+          "status": "Pending"
+        },
+        {
+          "id": "9a59503d-2004-4433-8b9f-f4b76d375c04",
+          "action": "fulfillment_updated",
+          "at": "2026-12-01T02:23:48.257Z",
+          "actorId": "USR-ADMIN-001",
+          "actorName": "Rahmatullah Karimi",
+          "status": "Processing",
+          "reference": "",
+          "reason": "",
+          "updatedAt": "2026-12-01T02:23:48.257Z"
+        },
+        {
+          "id": "946850e9-dd72-4c87-aaaa-b06c376333cc",
+          "action": "fulfillment_updated",
+          "at": "2026-12-01T02:23:53.624Z",
+          "actorId": "USR-ADMIN-001",
+          "actorName": "Rahmatullah Karimi",
+          "status": "Succeeded",
+          "reference": "LOCAL-VALIDATION-046",
+          "reason": "",
+          "updatedAt": "2026-12-01T02:23:53.624Z"
+        },
+        {
+          "id": "c3e934ba-5181-479d-bf93-8834c7c55032",
+          "action": "archived",
+          "at": "2026-12-01T02:24:10.711Z",
+          "actorId": "USR-ADMIN-001",
+          "actorName": "Rahmatullah Karimi",
+          "archiveId": "ARC-af10026b-c972-460e-819c-f20158a54065",
+          "sha256": "69be38682ec1e40245cbe42c7ff493bf814b14379a734f62fdf0b45dedb722bb"
+        }
+      ],
+      "fulfillment": {
+        "status": "Succeeded",
+        "reference": "LOCAL-VALIDATION-046",
+        "reason": "",
+        "updatedAt": "2026-12-01T02:23:53.624Z",
+        "actorId": "USR-ADMIN-001"
+      },
+      "archiveId": "ARC-af10026b-c972-460e-819c-f20158a54065"
+    },
+    {
+      "blueprintSnapshot": {
         "name": "Individual Postpaid Registration Workflow Check",
         "description": "",
         "customerType": "Individual",
@@ -65,7 +282,7 @@
           "status": "Unverified"
         }
       ],
-      "status": "Pending",
+      "status": "Correction",
       "submissionDate": "2026-11-17T02:56:54.405Z",
       "id": "CAF-2026-045",
       "history": [
@@ -78,6 +295,12 @@
             "identity-workflow.jpg",
             "Individual Postpaid Registration Workflow Check"
           ]
+        },
+        {
+          "id": "5ddb8d0f-6b13-4301-8771-9a5a172871cb",
+          "action": "status_changed",
+          "at": "2026-12-01T02:06:37.271Z",
+          "status": "Correction"
         }
       ]
     },
@@ -339,7 +562,7 @@
       "contactNumber": "0700000303",
       "serviceType": "Prepaid",
       "planName": "Prepaid Standard",
-      "status": "Pending",
+      "status": "Rejected",
       "submissionDate": "2026-11-15T07:14:00.000Z",
       "createdBy": "USR-ADMIN-001",
       "createdByUsername": "admin",
@@ -369,6 +592,12 @@
             "National ID Card",
             "SIM registration form"
           ]
+        },
+        {
+          "id": "42ad028e-5aae-4a22-8d56-5069e5a4b2f5",
+          "action": "status_changed",
+          "at": "2026-12-01T02:06:40.731Z",
+          "status": "Rejected"
         }
       ]
     },
@@ -976,6 +1205,17 @@
   ],
   "archiveEntries": [
     {
+      "id": "ARC-af10026b-c972-460e-819c-f20158a54065",
+      "cafId": "CAF-2026-046",
+      "name": "CAF-2026-046-archive.json",
+      "size": "12427 bytes",
+      "type": "json",
+      "status": "approved",
+      "archivedAt": "2026-12-01T02:24:10.710Z",
+      "sha256": "69be38682ec1e40245cbe42c7ff493bf814b14379a734f62fdf0b45dedb722bb",
+      "manifest": true
+    },
+    {
       "id": "arc-CAF-2026-036-1778215871301",
       "name": "CAF-2026-036-approved-archive.pdf",
       "size": "786 KB",
@@ -1030,5 +1270,5 @@
       "cafId": "CAF-2026-016"
     }
   ],
-  "nextSeq": 46
+  "nextSeq": 47
 }

@@ -11,6 +11,7 @@ const BASE = '/api';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${url}`, {
+    signal: options?.signal ?? AbortSignal.timeout(15000),
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });

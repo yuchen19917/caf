@@ -64,6 +64,7 @@ export interface User {
   fullName: string;
   email: string;
   department?: string;
+  managerId?: string;
   permissions: Permission;
   createdAt: string;
   lastLogin?: string;
@@ -226,7 +227,7 @@ export function authenticateUser(username: string, password: string): User | nul
 // 权限检查函数
 export function hasPermission(user: User | null, permission: keyof Permission): boolean {
   if (!user) return false;
-  return user.permissions[permission] === true;
+  return ROLE_PERMISSIONS[user.role]?.[permission] === true;
 }
 
 // 角色检查函数

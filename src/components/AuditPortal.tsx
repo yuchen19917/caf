@@ -1,10 +1,13 @@
+import { WorkflowProgress } from './WorkflowProgress';
+import { FulfillmentPanel } from './FulfillmentPanel';
+import { cafApi } from '../lib/api';
 import { loadAttachment } from '../lib/attachmentFile';
 import { PreviewDrawer } from './PreviewDrawer';
 import { RecordList } from './RecordList';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { AlertTriangle, CheckCircle2, XCircle, Eye, UserCheck, FileText, Download, ImageIcon, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, XCircle, Eye, UserCheck, FileText, Download, ImageIcon, X, ClipboardCheck, Clock3, Archive } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { CustomerApplicationForm } from '../types';
 import { useApplications } from '../context/ApplicationContext';
@@ -27,6 +30,22 @@ function translateCafStatus(status: string, t: TFunction) {
   }
 }
 
+function AuditStatusBadge({ status, t }: { status: CustomerApplicationForm['status']; t: TFunction }) {
+  const styles = {
+    Pending: { Icon: Clock3, color: 'border-amber-200 bg-amber-50 text-amber-700' },
+    Approved: { Icon: CheckCircle2, color: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+    Rejected: { Icon: XCircle, color: 'border-rose-200 bg-rose-50 text-rose-700' },
+    Correction: { Icon: AlertTriangle, color: 'border-orange-200 bg-orange-50 text-orange-700' },
+    Archived: { Icon: Archive, color: 'border-blue-200 bg-blue-50 text-blue-700' },
+    Draft: { Icon: FileText, color: 'border-slate-200 bg-slate-50 text-slate-600' },
+  };
+  const { Icon, color } = styles[status];
+  return <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold', color)}>
+    <Icon size={14} aria-hidden="true" className="shrink-0" />
+    {translateCafStatus(status, t)}
+  </span>;
+}
+
 function translateServiceType(serviceType: string, t: TFunction) {
   if (serviceType === 'Prepaid') return t('audit_portal.service_prepaid');
   if (serviceType === 'Postpaid') return t('audit_portal.service_postpaid');
@@ -40,9 +59,14 @@ function customerTypeLabel(ct: string, t: TFunction) {
   return ct;
 }
 
+function formatSubmissionDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value || '—' : new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
 export default function AuditPortal({ initialReviewId }: { initialReviewId?: string }) {
   const { t } = useTranslation();
-  const { cafs, approveCAF, approveAndArchive, rejectCAF, requestCorrection } = useApplications();
+  const { cafs, approveCAF, approveAndArchive, rejectCAF, requestCorrection, refresh } = useApplications();
   const queue = useMemo(
     () => cafs.filter((c) => c.status === 'Pending' || c.status === 'Approved' || c.status === 'Rejected'),
     [cafs]
@@ -109,11 +133,9 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
       } else if (type === 'archived') {
         await approveAndArchive(cafId);
       } else if (type === 'rejected') {
-        await rejectCAF(cafId);
+        await cafApi.update(cafId, { status: 'Rejected', reason: correctionReason } as any); await refresh();
       } else {
-        await requestCorrection(cafId, selectedAudit.templateSnapshot
-          ? { requirementCode: correctionCode, reason: correctionReason }
-          : undefined);
+        await requestCorrection(cafId, { requirementCode: correctionCode || 'identity', reason: correctionReason });
       }
       closeReview();
       setActionFeedback({ type, cafId });
@@ -126,19 +148,22 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
 
   return (
     <div className="min-w-0 space-y-5">
-      <h2 className="text-3xl font-bold text-slate-800">{t('audit_portal.queue_title')}</h2>
+      <div><h2 className="text-3xl font-bold text-slate-800">{t('audit_portal.queue_title')}</h2>
+        <p className="mt-1 text-sm text-slate-500">Review customer registration details, supporting documents and the selected service before making a decision.</p></div>
       <RecordList<CustomerApplicationForm> rows={queue}
         columns={[t('document_library.caf_number'), t('caf_list.col_customer'), t('caf_list.col_type'),
-          t('record_list.service'), t('caf_list.col_status'), t('templates_page.table_actions')]}
-        search={caf => [caf.id, caf.fullName, caf.serviceType]}
+          t('record_list.service'), 'Plan / Product', 'Submitted', t('caf_list.col_status'), t('templates_page.table_actions')]}
+        search={caf => [caf.id, caf.fullName, caf.serviceType, caf.planName, caf.blueprintSnapshot?.name || '']}
         filters={[{ label: t('caf_list.col_status'), value: caf => caf.status, display: value => translateCafStatus(value, t) }]}
         renderRow={caf => (
           <tr key={caf.id} className={selectedAudit?.id === caf.id ? 'bg-indigo-50' : 'hover:bg-slate-50'}>
             <td>{caf.id}</td>
             <td>{caf.fullName}</td>
             <td>{caf.customerType}</td>
-            <td>{caf.serviceType}</td>
-            <td>{translateCafStatus(caf.status, t)}</td>
+            <td>{translateServiceType(caf.serviceType, t)}</td>
+            <td>{caf.planName || caf.blueprintSnapshot?.product || '—'}</td>
+            <td className="whitespace-nowrap">{formatSubmissionDate(caf.submissionDate)}</td>
+            <td><AuditStatusBadge status={caf.status} t={t} /></td>
             <td><button type="button" onClick={() => openReview(caf)}
               aria-label={t('document_library.view_details') + ' ' + caf.id}
               className="rounded-lg p-2 text-indigo-600 hover:bg-indigo-100"><Eye size={16} /></button></td>
@@ -148,7 +173,7 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
 
       {actionFeedback && (
         <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium">
-          {actionFeedback.cafId} · {actionFeedback.type === 'archived' ? 'Archived' : t('audit_portal.result_' + actionFeedback.type)}
+          {actionFeedback.cafId} · {actionFeedback.type === 'archived' ? 'Archived' : actionFeedback.type === 'approved' ? 'Review step completed' : t('audit_portal.result_' + actionFeedback.type)}
         </p>
       )}
 
@@ -156,8 +181,8 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
         <PreviewDrawer label={selectedAudit.fullName} onClose={closeReview} busy={reviewing}>
             <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
               <div className="min-w-0">
-                <h3 id="audit-drawer-title" className="break-words text-lg font-semibold text-slate-900">{selectedAudit.fullName}</h3>
-                <p className="mt-1 text-sm text-slate-500">{selectedAudit.id} · {translateCafStatus(selectedAudit.status, t)}</p>
+                <h3 id="audit-drawer-title" className="break-words text-lg font-semibold text-slate-900">Customer registration review</h3>
+                <p className="mt-1 text-sm text-slate-500">{selectedAudit.id} · {selectedAudit.fullName} · {translateCafStatus(selectedAudit.status, t)}</p>
               </div>
               <button type="button" onClick={closeReview} disabled={reviewing}
                 aria-label={t('document_library.close')} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-50">
@@ -166,135 +191,9 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
             </header>
 
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
-            <section className="space-y-6">
-              <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                <UserCheck size={14} className="text-indigo-600 shrink-0" /> {t('audit_portal.section_identity')}
-              </h4>
-              {selectedAudit.templateSnapshot ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <p className="md:col-span-2 text-sm text-slate-600">
-                    {selectedAudit.templateSnapshot.name} · Version {selectedAudit.templateSnapshot.version}
-                  </p>
-                  {selectedAudit.templateSnapshot.fields.map(field => (
-                    <div key={field.key} className="rounded-2xl bg-slate-50 p-5">
-                      <p className="text-xs font-bold text-slate-500">{field.label}</p>
-                      <p className="break-words font-semibold">{selectedAudit[field.key] || '—'}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                    {t('audit_portal.registry_name')}
-                  </p>
-                  <p className="text-base font-bold text-slate-900 uppercase break-words">{selectedAudit.fullName}</p>
-                </div>
-                <div className="p-5 bg-indigo-50 rounded-2xl border border-indigo-200 relative overflow-hidden group">
-                  <div className="relative z-10">
-                    <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-2">
-                      {selectedAudit.blueprintSnapshot ? 'Identity evidence' : t('audit_portal.biometric_verification')}
-                    </p>
-                    <p className="text-base font-bold text-indigo-900">{selectedAudit.blueprintSnapshot
-                      ? `${selectedAudit.idType || 'ID'} · ${selectedAudit.idNumber || '—'}`
-                      : t('audit_portal.biometric_authenticated')}</p>
-                  </div>
-                  <CheckCircle2
-                    size={48}
-                    className="absolute -bottom-2 -right-2 text-indigo-200/30 group-hover:scale-110 transition-transform duration-500"
-                  />
-                </div>
-              </div>
-              )}
-            </section>
-
-            <section className="space-y-6">
-              <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                <Eye size={14} className="text-indigo-600 shrink-0" /> {t('audit_portal.section_evidence')}
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                {selectedAudit.documents.map((doc) => {
-                  const file = documentFiles.get(doc.id);
-                  const isImage = file?.type.startsWith('image/');
-                  const isPDF = file?.type === 'application/pdf';
-                  
-                  return (
-                    <button
-                      key={doc.id}
-                      type="button"
-                      onClick={() => file && setPreviewFile(file)}
-                      disabled={!file || reviewing}
-                      className="group relative aspect-[4/3] bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 cursor-pointer hover:border-indigo-300 hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-                    >
-                      {/* File Preview/Thumbnail */}
-                      {isImage && file ? (
-                        <img 
-                          src={file.data} 
-                          alt={doc.name}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                      ) : isPDF && file ? (
-                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-50 to-orange-50">
-                          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M14 2V8H20" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                            <text x="12" y="16" fontSize="6" fill="#DC2626" textAnchor="middle" fontWeight="bold">PDF</text>
-                          </svg>
-                        </div>
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <FileText size={32} className="text-slate-300 group-hover:text-indigo-400 transition-colors" />
-                        </div>
-                      )}
-
-                      {/* Hover Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-[9px] font-bold text-white uppercase tracking-wider">
-                            {t(file ? 'audit_portal.click_to_preview' : 'audit_portal.no_file')}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* File Info Bar */}
-                      <div className="absolute inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 p-3 text-start">
-                        <p className="text-[9px] font-bold text-slate-900 uppercase truncate">{doc.name}</p>
-                        {file && (
-                          <p className="text-[8px] text-slate-500 mt-0.5">
-                            {file.type.split('/')[1].toUpperCase()} • {fileStorage.getFileSize(file.size)}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Status Indicator */}
-                      <div className="absolute top-3 right-3 z-20">
-                        <div
-                          className={cn(
-                            'w-2.5 h-2.5 rounded-full ring-2 ring-white shadow-lg',
-                            doc.status === 'Verified'
-                              ? 'bg-emerald-500'
-                              : doc.status === 'Rejected'
-                                ? 'bg-rose-500'
-                                : 'bg-amber-500'
-                          )}
-                        />
-                      </div>
-
-                      {/* File Type Badge */}
-                      {file && (
-                        <div className="absolute top-3 left-3 z-20">
-                          <div className="px-2 py-0.5 bg-slate-900/80 backdrop-blur-sm rounded text-[8px] font-bold text-white uppercase tracking-wider">
-                            {isImage ? 'IMG' : isPDF ? 'PDF' : 'DOC'}
-                          </div>
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {selectedAudit.templateSnapshot && selectedAudit.status === 'Pending' && (
+              <WorkflowProgress cafId={selectedAudit.id} /><FulfillmentPanel caf={cafs.find(item=>item.id===selectedAudit.id) || selectedAudit} />
+              <AuditReviewDetails caf={selectedAudit} files={documentFiles} onPreview={setPreviewFile} reviewing={reviewing} t={t} />
+            {selectedAudit.status === 'Pending' && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-sm">Attachment to replace
                   <select className="mt-1 block w-full rounded border p-2" value={correctionCode}
@@ -438,4 +337,93 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
       )}
     </div>
   );
+}
+
+function AuditReviewDetails({ caf, files, onPreview, reviewing, t }: {
+  caf: CustomerApplicationForm;
+  files: Map<string, UploadedFile>;
+  onPreview: (file: UploadedFile) => void;
+  reviewing: boolean;
+  t: TFunction;
+}) {
+  const template = caf.blueprintSnapshot;
+  const identity = caf.documents.find(doc => /identity|id card|tazkira|passport|证件/i.test(`${doc.type} ${doc.name} ${doc.requirementCode || ''}`));
+  const hasIdentityFile = !!identity && files.has(identity.id);
+  const hasApplicationForm = caf.documents.some(doc => /application form|registration form|caf|申请表/i.test(`${doc.type} ${doc.name}`) && files.has(doc.id));
+  const standardFields = [
+    { label: 'Customer name', value: caf.fullName },
+    { label: 'Customer type', value: customerTypeLabel(caf.customerType, t) },
+    { label: 'ID type', value: caf.idType || '—' },
+    { label: 'ID number', value: caf.idNumber || '—' },
+    { label: 'Contact number', value: caf.contactNumber || '—' },
+    { label: 'Address', value: caf.address || '—' },
+    { label: 'Email', value: caf.email || '—' },
+    { label: 'Billing address', value: caf.billingAddress || '—' },
+  ];
+  const extraFields = template?.fields.filter(field => !['fullName', 'idType', 'idNumber', 'contactNumber', 'address', 'email', 'billingAddress'].includes(field.id))
+    .map(field => ({ label: field.label, value: caf.templateValues?.[field.id] || '—' })) ?? [];
+  const profileFields = caf.templateSnapshot
+    ? [...standardFields, ...caf.templateSnapshot.fields.filter(field => !['fullName', 'idType', 'idNumber', 'contactNumber'].includes(field.key)).map(field => ({ label: field.label, value: caf[field.key] || '—' }))]
+    : [...standardFields, ...extraFields];
+  return <>
+    <section className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-5">
+      <div className="flex items-start gap-3"><ClipboardCheck size={20} className="mt-0.5 shrink-0 text-indigo-600" /><div>
+        <h4 className="font-semibold text-slate-900">What is being reviewed</h4>
+        <p className="mt-1 text-sm leading-6 text-slate-700">{caf.customerType === 'Corporate' ? 'Corporate' : 'Individual'} customer registration for <strong>{translateServiceType(caf.serviceType, t)}</strong> service{caf.planName ? <> on the <strong>{caf.planName}</strong> plan</> : null}. Check the customer details, identity evidence and signed application before deciding.</p>
+      </div></div>
+    </section>
+
+    <section>
+      <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Application and service</h4>
+      <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2">
+        {[
+          ['CAF number', caf.id], ['Submitted', formatSubmissionDate(caf.submissionDate)],
+          ['Business type', template?.businessType || caf.serviceType], ['Service type', translateServiceType(caf.serviceType, t)],
+          ['Plan / product', caf.planName || template?.product || '—'], ['Channel', template?.channel || '—'],
+          ['Template', template?.name || caf.templateSnapshot?.name || '—'], ['Template version', template?.version || caf.templateSnapshot?.version || '1.0'],
+          ['Submitted by', caf.createdByUsername || caf.createdBy || '—'], ['Current status', translateCafStatus(caf.status, t)],
+        ].map(([label, value]) => <div key={label} className="min-w-0 border-b border-slate-100 px-4 py-3 sm:odd:border-r"><dt className="text-xs font-medium text-slate-500">{label}</dt><dd className="mt-1 break-words text-sm font-semibold text-slate-900">{value}</dd></div>)}
+      </dl>
+    </section>
+
+    <section>
+      <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><UserCheck size={15} className="text-indigo-600" /> Customer and identity</h4>
+      <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2">
+        {profileFields.map(({ label, value }) => <div key={label} className="min-w-0 border-b border-slate-100 px-4 py-3 sm:odd:border-r"><dt className="text-xs font-medium text-slate-500">{label}</dt><dd className="mt-1 break-words text-sm font-semibold text-slate-900">{value}</dd></div>)}
+      </dl>
+      {caf.corporateDetails && <dl className="mt-3 grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2">
+        {[
+          ['Company registration', caf.corporateDetails.companyRegNo], ['Tax ID', caf.corporateDetails.taxId],
+          ['Authorized signatory', caf.corporateDetails.authorizedSignatory], ['Technical contact', caf.corporateDetails.technicalContact],
+        ].map(([label, value]) => <div key={label} className="border-b border-slate-100 px-4 py-3 sm:odd:border-r"><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{value || '—'}</dd></div>)}
+      </dl>}
+      <p className="mt-2 text-xs text-slate-500">Identity details are application data. Open the uploaded ID to compare them with the source document.</p>
+    </section>
+
+    <section>
+      <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><Eye size={15} className="text-indigo-600" /> Supporting documents ({caf.documents.length})</h4>
+      <div className="space-y-2">
+        {caf.documents.map(doc => {
+          const file = files.get(doc.id);
+          const image = file?.type.startsWith('image/');
+          return <button key={doc.id} type="button" onClick={() => file && onPreview(file)} disabled={!file || reviewing} className="flex w-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-indigo-300 hover:bg-indigo-50/30 disabled:cursor-not-allowed">
+            <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">{image && file ? <img src={file.data} alt="" className="h-full w-full object-cover" /> : <FileText size={24} className="text-slate-400" />}</div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-900">{doc.type || doc.name}</p><p className="truncate text-xs text-slate-500">{doc.name}</p><p className="mt-1 text-xs text-slate-500">{file ? `${file.type.split('/')[1]?.toUpperCase() || 'FILE'} · ${fileStorage.getFileSize(file.size)}` : 'File unavailable'}</p></div>
+            <span className={cn('shrink-0 rounded-full px-2 py-1 text-xs font-semibold', !file ? 'bg-slate-100 text-slate-500' : doc.status === 'Verified' ? 'bg-emerald-50 text-emerald-700' : doc.status === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700')}>{!file ? 'Missing' : doc.status}</span>
+          </button>;
+        })}
+        {!caf.documents.length && <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">No supporting documents are attached.</p>}
+      </div>
+    </section>
+
+    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Review checklist</h4>
+      <ul className="space-y-2 text-sm text-slate-700">
+        <li className="flex items-start gap-2"><span className={caf.fullName && caf.idType && caf.idNumber ? 'text-emerald-600' : 'text-amber-600'}>{caf.fullName && caf.idType && caf.idNumber ? '✓' : '!'}</span> Customer name, ID type and ID number {caf.fullName && caf.idType && caf.idNumber ? 'are recorded.' : 'need completion.'}</li>
+        <li className="flex items-start gap-2"><span className={hasIdentityFile ? 'text-emerald-600' : 'text-amber-600'}>{hasIdentityFile ? '✓' : '!'}</span> Identity attachment {hasIdentityFile ? 'is available for visual comparison.' : 'is missing or unavailable.'}</li>
+        <li className="flex items-start gap-2"><span className={hasApplicationForm ? 'text-emerald-600' : 'text-amber-600'}>{hasApplicationForm ? '✓' : '!'}</span> Application form {hasApplicationForm ? 'is available for review.' : 'is missing or unavailable.'}</li>
+      </ul>
+      <p className="mt-3 text-xs text-slate-500">These checks confirm data and file availability only; the reviewer must inspect the documents before approval.</p>
+    </section>
+  </>;
 }

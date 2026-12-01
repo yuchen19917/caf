@@ -1,6 +1,8 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
+import systemUiEn from './systemUi.en.json';
+import systemUiDar from './systemUi.dar.json';
 
 const resources = {
   en: {
@@ -42,7 +44,7 @@ const resources = {
         "workbench": "Registration Workbench",
         "workbench_description": "Review pending work and recent registrations.",
         "today_submitted": "Submitted today",
-        "my_tasks": "My tasks",
+        "my_tasks": "My Tasks",
         "all_tasks": "View all tasks",
         "all_applications": "View all applications",
         "no_tasks": "No tasks to process.",
@@ -109,9 +111,9 @@ const resources = {
         "col_inspector": "Inspector",
         "showing_prefix": "Showing",
         "showing_of": "of",
-        "showing_suffix": "CAFs",
+        "showing_suffix": "Docs",
         "correct_submission": "Correct Submission",
-        "archive_caf": "Archive CAF",
+        "archive_caf": "Archive Doc",
         "view_detail": "View Detail"
       },
       "caf_form": {
@@ -122,7 +124,7 @@ const resources = {
         "processing_title": "System Processing",
         "processing_subtitle": "Executing multi-layer validation engine...",
         "submitted_title": "Application Submitted",
-        "submitted_ref": "CAF Reference:",
+        "submitted_ref": "Doc Reference:",
         "submission_summary": "Submission Summary",
         "new_entry_btn": "New Entry",
         "return_registry": "Return to Registry",
@@ -132,10 +134,10 @@ const resources = {
         "new_subtitle": "SME / ISP / OSP / Corporate / Lease Line",
         "back": "Back",
         "continue": "Continue",
-        "submit_caf": "Confirm & Submit CAF"
+        "submit_caf": "Confirm & Submit Doc"
       },
       "app_shell": {
-        "caf_details": "CAF Details",
+        "caf_details": "Doc Details",
         "application_id": "Application ID",
         "customer_info": "Customer Information",
         "full_name": "Full Name",
@@ -233,11 +235,21 @@ const resources = {
         "event_submitted": "Application submitted",
         "event_resubmitted": "Corrections submitted",
         "event_status_changed": "Status changed",
+        "event_step_approved": "Review step approved",
+        "event_fulfillment_updated": "Fulfillment updated",
+        "event_archived": "Application archived",
+        "history_time": "Time",
+        "history_actor": "Operator",
+        "history_action": "Action",
+        "fulfillment_pending": "Pending",
+        "fulfillment_processing": "Processing",
+        "fulfillment_succeeded": "Succeeded",
+        "fulfillment_failed": "Failed",
         "original_unavailable": "The original file is unavailable in this browser.",
         "original_loading": "Loading file…",
         "retention_unconfigured": "Retention policy has not been configured.",
         "title": "Document Vault",
-        "subtitle": "Unified repository for CAF evidence and regulatory documents",
+        "subtitle": "Unified repository for Doc evidence and regulatory documents",
         "bulk_import": "Bulk Registry Import",
         "search_placeholder": "Search by filename, customer CID, or regulatory tag...",
         "collections_title": "Regional Collections",
@@ -272,7 +284,7 @@ const resources = {
         "category_contract": "Contract Files",
         "category_business_license": "Business Licenses",
         "category_payment_proof": "Payment Proofs",
-        "search_documents": "Search document name, customer name, CAF number...",
+        "search_documents": "Search document name, customer name, Doc number...",
         "status_all": "Status: All",
         "status_verified": "Verified",
         "status_pending": "Pending",
@@ -283,7 +295,7 @@ const resources = {
         "document_category": "Document Category",
         "customer_info": "Customer Information",
         "business_type": "Business Type",
-        "caf_number": "CAF Number",
+        "caf_number": "Doc Number",
         "uploaded_by": "Uploaded by",
         "view_details": "View Details",
         "download": "Download",
@@ -313,8 +325,8 @@ const resources = {
         "upload_batch_text": "Supports batch upload of multiple files",
         "document_category_label": "Document Category",
         "select_category": "Select category...",
-        "related_caf": "Related CAF",
-        "enter_caf_number": "Enter CAF number...",
+        "related_caf": "Related Doc",
+        "enter_caf_number": "Enter Doc number...",
         "notes_optional": "Notes (Optional)",
         "add_notes": "Add document description...",
         "cancel": "Cancel",
@@ -335,7 +347,7 @@ const resources = {
         "modified": "Modified"
       },
       "templates_page": {
-        "title": "CAF Template Manager",
+        "title": "Document Template Manager",
         "subtitle": "Configure dynamic form structures for diverse customer segments",
         "create_button": "Create New Template",
         "stat_active": "Active Templates",
@@ -368,9 +380,9 @@ const resources = {
         "footer_showing": "Showing {{count}} core profiles",
         "footer_version_history": "View Version History",
         "modal_create_title": "Generate New Blueprint",
-        "modal_create_subtitle": "Define logic and segment for the new CAF template",
+        "modal_create_subtitle": "Define logic and segment for the new Doc template",
         "modal_edit_title": "Modify Blueprint",
-        "modal_edit_subtitle": "Updating logic and segment for the existing CAF template",
+        "modal_edit_subtitle": "Updating logic and segment for the existing Doc template",
         "field_template_name": "Template Name",
         "placeholder_template_name": "E.g. Corporate High-Value Postpaid",
         "field_customer_type": "Customer Type",
@@ -390,7 +402,7 @@ const resources = {
         "import_from_template": "Import from Template",
         "focus_edit": "Focus Edit",
         "bind_variables": "Bind Variables",
-        "binding_hint": "Use placeholders such as {{marker}} for dynamic data binding during CAF submission.",
+        "binding_hint": "Use placeholders such as {{marker}} for dynamic data binding during Doc submission.",
         "cancel": "Cancel",
         "save_create": "Confirm & Initialize",
         "save_update": "Update Node",
@@ -461,7 +473,7 @@ const resources = {
         "field_type_textarea": "textarea",
         "field_type_checkbox": "checkbox",
         "global_rules_section_title": "Global rules registry",
-        "global_rules_section_subtitle": "Cross-template compliance, system limits, and standardized validation flows enforced before CAF submission.",
+        "global_rules_section_subtitle": "Cross-template compliance, system limits, and standardized validation flows enforced before Doc submission.",
         "global_rule_cat_business_compliance": "Business compliance",
         "global_rule_cat_data_integrity": "Data integrity",
         "global_rule_cat_kyc_security": "KYC & security",
@@ -704,7 +716,17 @@ const resources = {
         "history_empty": "这笔申请暂无已记录的操作。",
         "event_submitted": "提交申请",
         "event_resubmitted": "补件重提",
-        "event_status_changed": "状态变更",
+        "event_status_changed": "变更状态",
+        "event_step_approved": "通过审批节点",
+        "event_fulfillment_updated": "更新开通结果",
+        "event_archived": "归档申请",
+        "history_time": "时间",
+        "history_actor": "操作人",
+        "history_action": "操作",
+        "fulfillment_pending": "待开通",
+        "fulfillment_processing": "处理中",
+        "fulfillment_succeeded": "成功",
+        "fulfillment_failed": "失败",
         "original_unavailable": "当前浏览器无法读取原件。",
         "original_loading": "正在读取原件…",
         "retention_unconfigured": "尚未配置档案保留规则。",
@@ -1177,6 +1199,16 @@ const resources = {
         "event_submitted": "درخواست ارسال شد",
         "event_resubmitted": "اصلاحات ارسال شد",
         "event_status_changed": "وضعیت تغییر کرد",
+        "event_step_approved": "مرحله بررسی تأیید شد",
+        "event_fulfillment_updated": "نتیجه فعال‌سازی به‌روز شد",
+        "event_archived": "درخواست آرشیو شد",
+        "history_time": "زمان",
+        "history_actor": "انجام‌دهنده",
+        "history_action": "عملیات",
+        "fulfillment_pending": "در انتظار",
+        "fulfillment_processing": "در حال پردازش",
+        "fulfillment_succeeded": "موفق",
+        "fulfillment_failed": "ناموفق",
         "original_unavailable": "فایل اصلی در این مرورگر در دسترس نیست.",
         "original_loading": "در حال بارگذاری فایل…",
         "retention_unconfigured": "سیاست نگهداری تنظیم نشده است.",
@@ -1425,6 +1457,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
+    supportedLngs: ['en', 'dar'],
     fallbackLng: 'en',
     lng: 'en',
     interpolation: {
@@ -1438,5 +1471,8 @@ i18n
       caches: ['localStorage'],
     }
   });
+
+i18n.addResourceBundle('en', 'systemUi', systemUiEn);
+i18n.addResourceBundle('dar', 'systemUi', systemUiDar);
 
 export default i18n;

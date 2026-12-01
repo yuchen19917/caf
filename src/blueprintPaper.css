@@ -151,44 +151,81 @@
   padding-top: 8px;
 }
 
-.caf-postpaid-paper h1 {
+.caf-paper-body.caf-business-paper {
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.caf-business-paper h1 {
+  margin: 0 0 6px;
   color: #163557;
-  font-size: 28px;
+  font-size: 27px;
   line-height: 1.2;
 }
 
-.caf-postpaid-paper h1 + p {
-  margin: 6px 0 18px;
+.caf-business-paper .caf-document-purpose {
   color: #475569;
+  margin: 0 0 18px;
 }
 
-.caf-postpaid-paper h2 {
-  margin: 16px 0 8px;
-  padding: 6px 9px;
+.caf-business-paper h2 {
+  margin: 15px 0 7px;
+  padding: 5px 9px;
+  border: 0;
+  border-inline-start: 3px solid #315d84;
   background: #edf3f8;
-  border-bottom: 1px solid #c3d3e3;
   color: #163557;
   font-size: 13px;
-  letter-spacing: 0.025em;
+  text-transform: none;
 }
 
-.caf-postpaid-paper table :is(th, td) {
-  padding: 8px;
+.caf-business-paper table {
+  margin-bottom: 10px;
+  table-layout: fixed;
+}
+
+.caf-business-paper table :is(th, td) {
+  padding: 5px 9px;
   border: 1px solid #cbd5e1;
   overflow-wrap: anywhere;
 }
 
-.caf-postpaid-paper th {
-  width: 19%;
+.caf-business-paper th {
+  width: 38%;
   background: #f8fafc;
   color: #334155;
   text-transform: none;
 }
 
-.caf-postpaid-paper td > span {
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  text-decoration: none;
+.caf-business-paper .caf-write-in {
+  display: inline-block;
+  width: 70%;
+  height: 0.85em;
+  border-bottom: 1px solid #94a3b8;
+  vertical-align: baseline;
 }
 
+.caf-business-paper .caf-signature-table th {
+  width: 50%;
+}
+
+.caf-business-paper .caf-signature-table td {
+  height: 26px;
+  color: #475569;
+  font-size: 11px;
+}
+
+.caf-business-paper .caf-signature-table td::after {
+  content: "";
+  display: inline-block;
+  width: 65%;
+  margin-inline-start: 8px;
+  border-bottom: 1px solid #94a3b8;
+}
+
+@media print {
+  .caf-business-paper {
+    print-color-adjust: exact;
+  }
+}

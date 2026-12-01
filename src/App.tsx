@@ -1,8 +1,9 @@
+import { FulfillmentPanel } from './components/FulfillmentPanel';
 import { getSeedAttachment, loadAttachment } from './lib/attachmentFile';
 import type { CustomerApplicationForm, Document } from './types';
 import { systemPages, type SystemPage } from './lib/systemPages';
 import { PreviewDrawer } from './components/PreviewDrawer';
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy as reactLazy, Suspense, useState } from 'react';
 import { ApplicationProvider } from './context/ApplicationContext';
 import Sidebar from './components/Sidebar';
 import { Login } from './components/Login';
@@ -12,18 +13,25 @@ import { cn } from './lib/utils';
 import { fileStorage, type UploadedFile } from './lib/fileStorage';
 import { getRoleDisplayName, getRoleColor, hasPermission, type User as AuthUser } from './lib/auth';
 
+function lazy<T extends React.ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  return reactLazy(() => new Promise<{ default: T }>((resolve, reject) => {
+    const timeout = window.setTimeout(() => reject(new Error('Page module loading timed out. Reload to get the latest version.')), 20000);
+    load().then(resolve, reject).finally(() => window.clearTimeout(timeout));
+  }));
+}
+const SecurityAudit = lazy(() => import('./components/SecurityAudit'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const CAFList = lazy(() => import('./components/CAFList'));
 const CAFForm = lazy(() => import('./components/CAFForm'));
 const DocumentLibrary = lazy(() => import('./components/DocumentLibrary'));
 const AuditPortal = lazy(() => import('./components/AuditPortal'));
 const TemplateManagement = lazy(() => import('./components/TemplateManagement').then(module => ({ default: module.TemplateManagement })));
-const GlobalRulesPage = lazy(() => import('./components/GlobalRulesPage').then(module => ({ default: module.GlobalRulesPage })));
 const SystemManagement = lazy(() => import('./components/SystemManagement').then(module => ({ default: module.SystemManagement })));
 const IntegrationHub = lazy(() => import('./components/IntegrationHub').then(module => ({ default: module.IntegrationHub })));
 const ComplianceRegistry = lazy(() => import('./components/ComplianceRegistry').then(module => ({ default: module.ComplianceRegistry })));
 const SiteRegistry = lazy(() => import('./components/SiteRegistry').then(module => ({ default: module.SiteRegistry })));
 const ContractManager = lazy(() => import('./components/ContractManager').then(module => ({ default: module.ContractManager })));
+const ApprovalConfiguration = lazy(() => import('./components/ApprovalConfiguration'));
 
 class PageLoadBoundary extends React.Component<{ children?: React.ReactNode; key?: string }, { failed: boolean }> {
   declare readonly props: { children?: React.ReactNode };
@@ -65,7 +73,7 @@ function AppShell() {
   const [loadingFileId, setLoadingFileId] = useState<string | null>(null);
 
   const toggleLanguage = () => {
-    const langs = ['en', 'dar', 'zh'];
+    const langs = ['en', 'dar'];
     const idx = langs.indexOf(i18n.language);
     const nextLang = langs[(idx + 1) % langs.length];
     i18n.changeLanguage(nextLang);
@@ -135,8 +143,10 @@ function AppShell() {
       return <SystemManagement category={systemPage} onNavigate={page => setActiveTab(systemPages[page])} />;
     }
     switch (activeTab) {
+      case 'security-audit': return hasPermission(user, 'manageUsers') ? <SecurityAudit /> : null;
+      case 'approval-configuration': return hasPermission(user, 'manageUsers') ? <ApprovalConfiguration /> : null;
       case 'dashboard': return workbench();
-      case 'applications': return <CAFList onCorrect={handleCorrect} onNewEntry={navigateToNewCAF} onView={handleViewCAF} user={user}
+      case 'applications': return <CAFList onNewEntry={navigateToNewCAF} onView={handleViewCAF} user={user}
         shortcut={applicationShortcut} onClearShortcut={() => setApplicationShortcut(undefined)} />;
       case 'new-caf': return (
         <CAFForm
@@ -147,10 +157,7 @@ function AppShell() {
       );
       case 'documents': return <DocumentLibrary user={user} />;
       case 'templates': return (
-        <TemplateManagement canPublishPrepaid={hasPermission(user, 'editTemplates')} onOpenGlobalRules={() => setActiveTab('global-rules')} />
-      );
-      case 'global-rules': return (
-        <GlobalRulesPage onBack={() => setActiveTab('templates')} />
+        <TemplateManagement canPublishPrepaid={hasPermission(user, 'editTemplates')} />
       );
       case 'audit': return <AuditPortal initialReviewId={reviewId} />;
       case 'integrations': return <IntegrationHub />;
@@ -169,6 +176,9 @@ function AppShell() {
       case 'new-caf': return t('common.new_caf');
       case 'documents': return t('common.documents');
       case 'templates': return t('common.templates');
+
+      case 'security-audit': return 'Security and audit';
+      case 'approval-configuration': return t('common.approval_configuration', { defaultValue: 'Approval configuration' });
       case 'global-rules': return t('common.global_rules');
       case 'audit': return t('common.audit');
       case 'integrations': return t('common.integrations');
@@ -195,7 +205,7 @@ function AppShell() {
         setActiveTab={changeTab}
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
-        onLogout={() => setUser(null)}
+        onLogout={() => { fetch('/api/auth/logout', {method:'POST'}); setUser(null); setActiveTab('dashboard'); setViewingCAF(null); }}
         user={user}
       />
 
@@ -254,7 +264,7 @@ function AppShell() {
 
       {/* View CAF Modal */}
       {viewingCAF && (
-        <PreviewDrawer label={t('app_shell.caf_details')} onClose={() => setViewingCAF(null)}>
+        <PreviewDrawer label={t('app_shell.caf_details')} onClose={() => setViewingCAF(null)}><FulfillmentPanel caf={viewingCAF} />
             {/* Modal Header */}
             <div className="px-8 py-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
               <div>

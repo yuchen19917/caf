@@ -1,28 +1,106 @@
 {
   "id": "TPL-IND-POST-001",
   "name": "Individual Postpaid SIM Registration",
-  "description": "Personal postpaid SIM application with subscriber identification, monthly billing, credit limit, deposit and KYC checklist.",
+  "description": "Open a new individual postpaid mobile account.",
   "customerType": "Individual",
   "businessType": "SIM Registration",
   "channel": "Direct",
-  "product": "Postpaid Standard",
+  "product": "Postpaid Mobile",
   "isActive": true,
   "version": "1.0",
   "lifecycle": "active",
   "lastModified": "2026-11-15T00:00:00Z",
   "fields": [
-    { "id": "fullName", "label": "Full name", "type": "text", "required": true },
-    { "id": "idType", "label": "Identity document type", "type": "select", "required": true, "options": ["Tazkira", "Passport"] },
-    { "id": "idNumber", "label": "Identity document number", "type": "text", "required": true },
-    { "id": "contactNumber", "label": "Contact number", "type": "text", "required": true },
-    { "id": "address", "label": "Residential address", "type": "textarea", "required": true },
-    { "id": "billingAddress", "label": "Billing address", "type": "textarea", "required": true },
-    { "id": "email", "label": "Billing email", "type": "text", "required": false },
-    { "id": "planName", "label": "Postpaid plan", "type": "select", "required": true, "options": ["Postpaid Standard 20 GB"] },
-    { "id": "billingCycle", "label": "Billing cycle", "type": "select", "required": true, "options": ["Monthly"] },
-    { "id": "monthlyFee", "label": "Monthly fee (AFN)", "type": "number", "required": true },
-    { "id": "creditLimit", "label": "Credit limit (AFN)", "type": "number", "required": true },
-    { "id": "securityDeposit", "label": "Security deposit (AFN)", "type": "number", "required": true }
+    {
+      "id": "fullName",
+      "label": "Legal name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "idType",
+      "label": "ID type",
+      "type": "select",
+      "required": true,
+      "options": [
+        "National ID",
+        "Tazkira",
+        "Passport"
+      ]
+    },
+    {
+      "id": "idNumber",
+      "label": "ID number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "contactNumber",
+      "label": "Contact number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "address",
+      "label": "Address",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "planName",
+      "label": "Selected plan",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "serviceDelivery",
+      "label": "SIM or delivery option",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "billingAddress",
+      "label": "Billing address",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "id": "email",
+      "label": "Billing email",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "monthlyFee",
+      "label": "Recurring fee and currency",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "billingCycle",
+      "label": "Billing cycle",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "activationFee",
+      "label": "Activation fee and currency",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "creditLimit",
+      "label": "Credit limit and currency",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "deposit",
+      "label": "Deposit and currency",
+      "type": "text",
+      "required": false
+    }
   ],
-  "termsAndConditions": "<h1>Customer Application Form</h1><p>Individual Postpaid SIM Registration</p><h2>Subscriber information</h2><table><tbody><tr><th>Full name</th><td>{{fullName}}</td><th>Contact number</th><td>{{contactNumber}}</td></tr><tr><th>ID type</th><td>{{idType}}</td><th>ID number</th><td>{{idNumber}}</td></tr><tr><th>Residential address</th><td colspan='3'>{{address}}</td></tr></tbody></table><h2>Plan and billing</h2><table><tbody><tr><th>Plan</th><td>Postpaid Standard 20 GB</td><th>Billing cycle</th><td>Monthly</td></tr><tr><th>Billing address</th><td>{{billingAddress}}</td><th>Billing email</th><td>{{email}}</td></tr><tr><th>Monthly fee</th><td>AFN 500</td><th>Credit limit</th><td>AFN 1,500</td></tr><tr><th>Security deposit</th><td colspan='3'>AFN 1,000</td></tr></tbody></table><h2>Required documents</h2><ul><li>Identity document</li><li>Proof of billing address</li><li>Signed SIM registration form</li></ul><h2>Subscriber declaration</h2><p>I confirm that the information provided is accurate and that I have reviewed the selected postpaid plan and billing terms.</p><p>Subscriber signature __________________________________</p><p>Date ____________________</p>"
+  "termsAndConditions": "<h1>Individual Postpaid SIM Registration</h1><p class=\"caf-document-purpose\">Open a new individual postpaid mobile account.</p><h2>Applicant</h2><table><tbody><tr><th>Legal name</th><td>{{fullName}}</td></tr><tr><th>ID type</th><td>{{idType}}</td></tr><tr><th>ID number</th><td>{{idNumber}}</td></tr><tr><th>Contact number</th><td>{{contactNumber}}</td></tr><tr><th>Address</th><td>{{address}}</td></tr></tbody></table><h2>Service request</h2><table><tbody><tr><th>Selected plan</th><td>{{planName}}</td></tr><tr><th>SIM or delivery option</th><td>{{serviceDelivery}}</td></tr></tbody></table><h2>Billing and charges</h2><table><tbody><tr><th>Billing address</th><td>{{billingAddress}}</td></tr><tr><th>Billing email</th><td>{{email}}</td></tr><tr><th>Recurring fee and currency</th><td>{{monthlyFee}}</td></tr><tr><th>Billing cycle</th><td>{{billingCycle}}</td></tr><tr><th>Activation fee and currency</th><td>{{activationFee}}</td></tr><tr><th>Credit limit and currency</th><td>{{creditLimit}}</td></tr><tr><th>Deposit and currency</th><td>{{deposit}}</td></tr></tbody></table><h2>Processing notes</h2><p>Verify the subscriber identity and attach the agreed order summary. Confirm included allowances, extra usage rates, billing cycle and any deposit before activation.</p><h2>Declaration and signatures</h2><p>I confirm that the information supplied is accurate and that I have reviewed the selected service and order summary.</p><table class=\"caf-signature-table\"><tbody><tr><th>Subscriber / authorized representative</th><th>Service representative</th></tr><tr><td>Signature</td><td>Signature</td></tr><tr><td>Date</td><td>Date</td></tr></tbody></table>",
+  "isFullPageTerms": false
 }

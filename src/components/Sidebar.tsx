@@ -3,7 +3,7 @@ import React from 'react';
 import {
   LayoutDashboard, FileText, FolderOpen, ShieldCheck,
   Workflow, Lock, Server, X, LogOut, PlusCircle, Layers, Network,
-  ShieldAlert, MapPin, Briefcase
+  ShieldAlert, MapPin
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +56,6 @@ const NAV_GROUPS: NavGroup[] = [
     sectionKey: 'sidebar.section_network',
     items: [
       { id: 'site-registry', labelKey: 'common.site_registry', icon: MapPin,   permission: 'viewSiteRegistry' },
-      { id: 'contracts',     labelKey: 'common.contracts',     icon: Briefcase, permission: 'viewContracts'   },
       { id: 'integrations',  labelKey: 'common.integrations',  icon: Network,   permission: 'viewIntegrations' },
     ],
   },
@@ -64,7 +63,7 @@ const NAV_GROUPS: NavGroup[] = [
 
 export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen, onLogout, user }: SidebarProps) {
   const { t } = useTranslation();
-  const isTemplatesActive = activeTab === 'templates' || activeTab === 'global-rules';
+  const isTemplatesActive = activeTab === 'templates';
 
   const navTo = (id: string) => {
     setActiveTab(id);
@@ -84,7 +83,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen, on
           <img src="/logo.svg" alt="AsiaInfo" className="h-7 w-auto" />
           <div>
             <p className="text-xs font-bold text-gray-800 leading-none">AsiaInfo</p>
-            <p className="text-[10px] text-gray-400 leading-none mt-0.5">CAF System</p>
+            <p className="text-[10px] text-gray-400 leading-none mt-0.5">Document System</p>
           </div>
           <button className="ml-auto lg:hidden p-1 text-gray-400" onClick={() => setIsOpen(false)}>
             <X size={16} />
@@ -172,6 +171,8 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen, on
                   {t('common.' + page)}
                 </button>
               ))}
+              <button type="button" onClick={() => navTo('security-audit')} className="w-full flex items-center gap-2.5 px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-100"><ShieldCheck size={15} />{t('common.security_audit', {defaultValue:'Security and audit'})}</button>
+              <button type="button" onClick={() => navTo('approval-configuration')} className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded text-sm text-left', activeTab === 'approval-configuration' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100')}><Workflow size={15} />{t('common.approval_configuration', { defaultValue: 'Approval configuration' })}</button>
             </div>
           )}
         </nav>

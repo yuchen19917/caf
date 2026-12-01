@@ -8,23 +8,17 @@ const logo = `data:image/svg+xml,${encodeURIComponent(logoSvg)}`;
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
-export function getTemplatePreviewValues(tpl: CAFTemplate): Values {
-  const postpaid = tpl.id === 'TPL-IND-POST-001' || tpl.id === 'TPL-IND-POST-AGR-001';
-  return {
-    fullName: 'M. OMAR KHAN', idNumber: 'AZ-10029388', idType: 'National ID',
-    contactNumber: '+93 78 000 1111', address: 'Kabul, District 4, House 22',
-    submissionDate: 'May 05, 2024', email: 'subscriber@example.com',
-    billingAddress: 'Same as residential / PO Box 100',
-    planName: postpaid ? 'Postpaid Standard 20 GB' : 'Elite Plus 50GB',
-    serviceType: postpaid ? 'Postpaid' : 'Prepaid Mobile Data',
-    serviceDelivery: 'Physical SIM · Standard delivery', activationFee: 'USD 2.00',
-    monthlyFee: postpaid ? 'AFN 500' : 'USD 15.00 / 30 days',
-    billingCycle: postpaid ? 'Monthly' : 'Monthly (auto-renew)',
-  };
+export function getTemplatePreviewValues(): Values {
+  return {};
 }
 
+const brandedTemplates = new Set([
+  'TPL-3KXTMC2K4', 'TPL-IND-PRE-001', 'TPL-IND-POST-001',
+  'TPL-CORP-POST-002', 'TPL-PCCARE-CAF-001', 'TPL-IND-POST-AGR-001',
+]);
+
 export function renderBlueprint(tpl: CAFTemplate, values: Values, paperLabel: string, filled = false): string {
-  const postpaid = tpl.id === 'TPL-IND-POST-001' || tpl.id === 'TPL-IND-POST-AGR-001';
+  const branded = brandedTemplates.has(tpl.id) && !tpl.isFullPageTerms;
   const source = document.createElement('template');
   source.innerHTML = tpl.termsAndConditions || '';
   const pages = [document.createElement('template')];
@@ -50,7 +44,11 @@ export function renderBlueprint(tpl: CAFTemplate, values: Values, paperLabel: st
         fragment.append(text.slice(end, match.index));
         const span = document.createElement('span');
         if (!filled && value != null) span.className = 'caf-bound-sample';
-        span.textContent = value || (filled ? '—' : match[0]);
+        if (!value && !filled && branded && node.parentElement?.closest('td')) {
+          span.className = 'caf-write-in';
+        } else {
+          span.textContent = value || (filled ? '—' : '________________');
+        }
         fragment.append(span);
         end = match.index + match[0].length;
       }
@@ -59,8 +57,8 @@ export function renderBlueprint(tpl: CAFTemplate, values: Values, paperLabel: st
         node.parentNode?.replaceChild(fragment, node);
       }
     }
-    const header = postpaid ? `<header class="caf-paper-brand"><img src="${logo}" alt="AsiaInfo"><span>${escapeHtml(tpl.id)} · v${escapeHtml(tpl.version || '1.0')}</span></header>` : '';
-    const classes = `caf-paper-body prose-blueprint ql-editor blueprint-reader${postpaid ? ' caf-postpaid-paper' : ''}${tpl.isFullPageTerms ? ' caf-full-page-terms' : ''}`;
+    const header = branded ? `<header class="caf-paper-brand"><img src="${logo}" alt="AsiaInfo"><span>${escapeHtml(tpl.id)} · v${escapeHtml(tpl.version || '1.0')}</span></header>` : '';
+    const classes = `caf-paper-body prose-blueprint ql-editor blueprint-reader${branded ? ' caf-business-paper' : ''}${tpl.isFullPageTerms ? ' caf-full-page-terms' : ''}`;
     return `<article class="caf-a4-paper">${header}<div class="${classes}">${page.innerHTML}</div><footer class="caf-paper-footer"><span>${escapeHtml(paperLabel)}</span><span>${index + 1} / ${pages.length}</span></footer></article>`;
   }).join('')}</div>`;
 }

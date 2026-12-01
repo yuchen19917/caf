@@ -1,4 +1,5 @@
-﻿import React, { useMemo, useState } from 'react';
+import { systemText } from '../lib/systemText';
+import React, { useMemo, useState } from 'react';
 import {
   User, Building2, MapPin, Phone, Mail, CreditCard,
   FileText, Upload, CheckCircle, AlertCircle, Globe,
@@ -16,6 +17,7 @@ import type { CAFTemplate } from '../types';
 import type { UploadedFile } from '../lib/fileStorage';
 import type { User as CAFUser } from '../lib/auth';
 import { useTranslation } from 'react-i18next';
+import { RecordList } from './RecordList';
 
 //  Extracted outside component to prevent focus loss on re-render 
 interface FieldProps {
@@ -86,7 +88,7 @@ export default function CAFForm({
   onGoToApplications: () => void;
   user: CAFUser;
 }) {
-  const [prepaid, setPrepaid] = useState(false);
+  const { t, i18n } = useTranslation();
   const [selectedTemplate, setSelectedTemplate] = useState<CAFTemplate | null>(null);
   const { templates: allTemplates } = useTemplates();
   const templates = useMemo(() => allTemplates.filter(template =>
@@ -94,24 +96,38 @@ export default function CAFForm({
   if (initialData?.blueprintSnapshot) {
     return <TemplateCAFForm template={initialData.blueprintSnapshot} initialData={initialData} user={user} onBack={onGoToApplications} />;
   }
-  if (initialData?.templateSnapshot || prepaid) {
+  if (initialData?.templateSnapshot) {
     return <PrepaidCAFForm initialData={initialData ?? undefined} user={user} onBack={onGoToApplications} />;
   }
   if (selectedTemplate) {
     return <TemplateCAFForm template={selectedTemplate} user={user} onBack={() => setSelectedTemplate(null)} />;
   }
-  if (!initialData) return <div className="mx-auto max-w-5xl space-y-5 pb-12">
-    <div><h2 className="text-3xl font-bold text-slate-800">Select an application template</h2>
-      <p className="mt-1 text-sm text-slate-500">Choose the form that matches the customer and service.</p></div>
-    <div className="grid gap-3 sm:grid-cols-2">
-      {templates.map(template => <button key={template.id} type="button"
-        onClick={() => setSelectedTemplate(template)}
-        className="rounded-xl border border-slate-200 bg-white p-5 text-left hover:border-indigo-500 hover:bg-indigo-50">
-        <span className="block font-semibold text-slate-900">{template.name}</span>
-        <span className="mt-2 block text-sm text-slate-600">{template.customerType} · {template.product} · v{template.version}</span>
-      </button>)}
-    </div>
-    <button type="button" onClick={() => setPrepaid(true)} className="text-sm text-indigo-700 underline">Individual prepaid SIM registration</button>
+  if (!initialData) return <div className="min-w-0 space-y-5 pb-12">
+    <div><h2 className="text-3xl font-bold text-slate-800">{systemText("Select an application template")}</h2>
+      <p className="mt-1 text-sm text-slate-500">{systemText("Select a template and apply to start registration.")}</p></div>
+    <RecordList<CAFTemplate> rows={templates}
+      columns={[systemText("Template name"), systemText("Template code"), systemText("Customer type"), systemText("Business type"), systemText("Product"), systemText("Version"), systemText("Actions")]}
+      filters={[
+        { label: systemText("Template name"), value: template => template.name, mode: 'text' },
+        { label: systemText("Template code"), value: template => template.id, mode: 'text' },
+        { label: systemText("Customer type"), value: template => template.customerType,
+          display: value => t(value === 'Corporate' ? 'templates_page.customer_type_corporate' : 'templates_page.customer_type_individual') },
+        { label: systemText("Business type"), value: template => template.businessType },
+      ]}
+      renderRow={template => <tr key={template.id} className="hover:bg-slate-50">
+        <td className="font-semibold text-slate-800">{template.name}</td>
+        <td>{template.id}</td>
+        <td>{t(template.customerType === 'Corporate' ? 'templates_page.customer_type_corporate' : 'templates_page.customer_type_individual')}</td>
+        <td>{template.businessType}</td>
+        <td>{template.product}</td>
+        <td>v{template.version || '1.0'}</td>
+        <td><button type="button" onClick={() => setSelectedTemplate(template)}
+          aria-label={(systemText("Apply ")) + template.name}
+          className="whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+          {systemText("Apply")}
+        </button></td>
+      </tr>}
+    />
   </div>;
   return <LegacyCAFForm initialData={initialData} onGoToApplications={onGoToApplications} user={user} />;
 }

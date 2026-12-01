@@ -50,6 +50,9 @@ export function ApplicationProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     setLoading(true);
     refresh().finally(() => setLoading(false));
+    const reload = () => { void refresh(); };
+    window.addEventListener('caf-authenticated', reload);
+    return () => window.removeEventListener('caf-authenticated', reload);
   }, [refresh]);
 
   const addApplicationFromForm = useCallback(async (form: CAFFormShape, user: User): Promise<CustomerApplicationForm> => {

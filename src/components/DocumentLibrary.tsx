@@ -1,3 +1,4 @@
+import { systemText } from '../lib/systemText';
 import { getSeedAttachment } from '../lib/attachmentFile';
 import { PreviewDrawer } from './PreviewDrawer';
 import { RecordList } from './RecordList';
@@ -56,10 +57,10 @@ const samplePreviews: Record<string, { documentName: string; fields: [string, st
 };
 
 const sampleHistory: NonNullable<CustomerApplicationForm['history']> = [
-  { id: 'demo-submit', action: 'submitted', at: '2026-10-10T08:30:00Z', status: 'Pending', files: ['Tazkira Front', 'Customer Photo', 'SIM Application Form'] },
-  { id: 'demo-return', action: 'status_changed', at: '2026-10-10T08:45:00Z', status: 'Correction' },
-  { id: 'demo-resubmit', action: 'resubmitted', at: '2026-10-10T09:05:00Z', status: 'Pending', files: ['Tazkira Front (clear copy)'] },
-  { id: 'demo-approve', action: 'status_changed', at: '2026-10-10T09:20:00Z', status: 'Approved' },
+  { id: 'demo-submit', action: 'submitted', at: '2026-10-10T08:30:00Z', status: 'Pending', actorName: 'Ahmad Karimi', files: ['Tazkira Front', 'Customer Photo', 'SIM Application Form'] },
+  { id: 'demo-return', action: 'status_changed', at: '2026-10-10T08:45:00Z', status: 'Correction', actorName: 'Sayed Yusuf Ahmadi' },
+  { id: 'demo-resubmit', action: 'resubmitted', at: '2026-10-10T09:05:00Z', status: 'Pending', actorName: 'Ahmad Karimi', files: ['Tazkira Front (clear copy)'] },
+  { id: 'demo-approve', action: 'status_changed', at: '2026-10-10T09:20:00Z', status: 'Approved', actorName: 'Sayed Yusuf Ahmadi' },
 ];
 
 export default function DocumentLibrary({ user }: { user: any }) {
@@ -68,7 +69,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
   const [viewingDocument, setViewingDocument] = useState<DocumentFile | null>(null);
   const [detailTab, setDetailTab] = useState<'details' | 'history' | 'file'>('details');
   const [original, setOriginal] = useState<UploadedFile | null | undefined>();
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
 
   // Get filtered CAFs based on user role
   const cafs = useMemo(() => {
@@ -152,7 +153,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
             name: doc.name,
             category,
             type: fileType,
-            size: seed?.size ? fileStorage.getFileSize(seed.size) : seed ? '—' : '1.2 MB',
+            size: seed?.size ? fileStorage.getFileSize(seed.size) : '—',
             uploadDate: doc.uploadDate,
             uploadedBy: caf.createdByUsername || 'Unknown',
             status,
@@ -198,7 +199,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Individual',
       businessType: 'SIM Registration',
       serviceType: 'Prepaid Mobile',
-      tags: ['身份证', '正面'],
+      tags: [systemText("Identity card"), systemText("Front")],
     },
     {
       id: 'DOC-002',
@@ -214,7 +215,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Corporate',
       businessType: 'Enterprise Broadband',
       serviceType: 'Fiber 100M',
-      tags: ['营业执照', '企业'],
+      tags: [systemText("Business license"), systemText("Corporate")],
     },
     {
       id: 'DOC-003',
@@ -230,7 +231,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Individual',
       businessType: 'SIM Registration',
       serviceType: 'Postpaid Voice+Data',
-      tags: ['客户照片', '个人'],
+      tags: [systemText("Customer photo"), systemText("Individual")],
     },
     {
       id: 'DOC-004',
@@ -246,8 +247,8 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Individual',
       businessType: 'SIM Registration',
       serviceType: 'Prepaid Data',
-      tags: ['水电费账单', '地址证明'],
-      notes: '文件不清晰，需要重新上传',
+      tags: [systemText("Utility bill"), systemText("Proof of address")],
+      notes: systemText("The document is unclear. Please upload a clearer copy."),
     },
     {
       id: 'DOC-005',
@@ -263,7 +264,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Individual',
       businessType: 'Number Portability',
       serviceType: 'Prepaid Mobile',
-      tags: ['授权书', '已签名'],
+      tags: [systemText("Authorization letter"), systemText("Signed")],
     },
     {
       id: 'DOC-006',
@@ -279,7 +280,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Corporate',
       businessType: 'Enterprise Solution',
       serviceType: 'Dedicated Line 1G',
-      tags: ['支付凭证', '银行转账'],
+      tags: [systemText("Payment receipt"), systemText("Bank transfer")],
     },
     {
       id: 'DOC-007',
@@ -295,7 +296,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Individual',
       businessType: 'SIM Registration',
       serviceType: 'Prepaid Mobile',
-      tags: ['数字签名', '样本'],
+      tags: [systemText("Digital signature"), systemText("Sample")],
     },
     {
       id: 'DOC-008',
@@ -311,7 +312,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
       customerType: 'Corporate',
       businessType: 'Enterprise Broadband',
       serviceType: 'Fiber 100M',
-      tags: ['服务合同', '2024年度'],
+      tags: [systemText("Service agreement"), systemText("2024")],
     },
   ];
 
@@ -349,15 +350,9 @@ export default function DocumentLibrary({ user }: { user: any }) {
             {t('document_library.management_subtitle')}
           </p>
         </div>
-        <button 
-          onClick={() => setIsUploadModalOpen(true)}
-          className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-900/10 active:scale-95"
-        >
-          <Upload size={14} /> {t('document_library.upload_document')}
-        </button>
       </div>
 
-      <RecordList rows={documents.length ? documents : mockDocuments}
+      <RecordList rows={documents}
         columns={[t('record_list.file'), t('document_library.document_category'), t('caf_list.col_customer'),
           t('templates_page.filter_customer'), t('document_library.business_type'), t('record_list.service'),
           t('document_library.caf_number'), t('record_list.upload_date'), t('record_list.file_size'),
@@ -427,21 +422,49 @@ export default function DocumentLibrary({ user }: { user: any }) {
                 <section className="space-y-3">
                   <h4 className="font-semibold">{t('document_library.application_history')}</h4>
                   {history?.length ? (
-                    <ol className="divide-y rounded-xl border border-slate-200">
-                      {[...history].reverse().map(event => (
-                        <li key={event.id} className="space-y-1 p-4 text-sm">
-                          <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <p className="font-semibold">{t('document_library.event_' + event.action)} · {t('caf_list.status_' + event.status?.toLowerCase(), { defaultValue: event.status ?? '—' })}</p>
-                            <time dateTime={event.at} className="text-xs text-slate-500">{new Date(event.at).toLocaleString()}</time>
-                          </div>
-                          {event.files?.length > 0 && <p className="break-words text-slate-600">{event.files.join(', ')}</p>}
-                          {event.reason && <p className="break-words text-amber-800">{event.reason}</p>}
-                          {showSampleHistory && event.status === 'Correction' && (
-                            <p className="text-amber-800">{t('document_library.demo_correction_reason')}</p>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
+                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                      <table className="record-list-table w-full border-collapse text-start text-sm">
+                        <thead className="bg-slate-50">
+                          <tr>
+                            <th scope="col">{t('document_library.history_time')}</th>
+                            <th scope="col">{t('document_library.history_actor')}</th>
+                            <th scope="col">{t('document_library.history_action')}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[...history].reverse().map(event => {
+                            const statusLabel = event.status
+                              ? t(event.action === 'fulfillment_updated'
+                                ? 'document_library.fulfillment_' + event.status.toLowerCase()
+                                : 'caf_list.status_' + event.status.toLowerCase(), { defaultValue: event.status })
+                              : '';
+                            const details = [
+                              event.node,
+                              statusLabel,
+                              event.reference,
+                              event.files?.join('、'),
+                              event.reason,
+                              showSampleHistory && event.status === 'Correction' && !event.reason
+                                ? t('document_library.demo_correction_reason')
+                                : '',
+                            ].filter(Boolean);
+                            const action = t('document_library.event_' + event.action, { defaultValue: event.action });
+                            const actor = event.actorName
+                              || ((event.action === 'submitted' || event.action === 'resubmitted') ? application?.createdByUsername : '')
+                              || '—';
+                            return (
+                              <tr key={event.id} className="border-t border-slate-200 align-top">
+                                <td className="whitespace-nowrap text-slate-600">
+                                  <time dateTime={event.at}>{new Date(event.at).toLocaleString()}</time>
+                                </td>
+                                <td className="whitespace-nowrap">{actor}</td>
+                                <td className="min-w-64 whitespace-normal">{details.length ? `${action} · ${details.join(' · ')}` : action}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : <p className="text-sm text-slate-600">{t('document_library.history_empty')}</p>}
                 </section>
               )}
@@ -585,79 +608,6 @@ export default function DocumentLibrary({ user }: { user: any }) {
         </PreviewDrawer>
       )}
 
-      {/* Upload Modal */}
-      {isUploadModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden"
-          >
-            <div className="px-8 py-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-xl font-bold text-slate-800">{t('document_library.upload_modal_title')}</h3>
-                <p className="text-xs text-slate-500 mt-1 font-medium">{t('document_library.upload_modal_subtitle')}</p>
-              </div>
-              <button 
-                onClick={() => setIsUploadModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-all"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="p-8 space-y-6">
-              <div className="border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center hover:border-indigo-600 hover:bg-indigo-50/50 transition-all cursor-pointer">
-                <Upload size={48} className="text-slate-300 mx-auto mb-4" />
-                <p className="text-sm font-bold text-slate-800 mb-2">{t('document_library.upload_area_text')}</p>
-                <p className="text-xs text-slate-400">{t('document_library.upload_batch_text')}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase">{t('document_library.document_category_label')}</label>
-                  <select className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                    <option>{t('document_library.select_category')}</option>
-                    {documentCategories.map(cat => (
-                      <option key={cat.id} value={cat.id}>{cat.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase">{t('document_library.related_caf')}</label>
-                  <input 
-                    type="text" 
-                    placeholder={t('document_library.enter_caf_number')}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-400 uppercase">{t('document_library.notes_optional')}</label>
-                <textarea 
-                  rows={3}
-                  placeholder={t('document_library.add_notes')}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none"
-                />
-              </div>
-            </div>
-
-            <div className="px-8 py-6 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
-              <button 
-                onClick={() => setIsUploadModalOpen(false)}
-                className="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all"
-              >
-                {t('document_library.cancel')}
-              </button>
-              <button className="px-5 py-2.5 bg-indigo-600 rounded-xl text-xs font-bold uppercase tracking-widest text-white hover:bg-indigo-700 transition-all">
-                <Upload size={14} className="inline mr-2" />
-                {t('document_library.start_upload')}
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
     </div>
   );
 }

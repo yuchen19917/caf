@@ -18,7 +18,7 @@ import {
 } from '../lib/auth';
 
 // ── Navigation Types ──────────────────────────────────────────────────────────
-type BusinessPage = 'approval' | 'error-codes' | 'notifications';
+type BusinessPage = 'error-codes' | 'notifications';
 type AccessPage = 'users' | 'roles' | 'permissions';
 type InfraPage = 'storage' | 'services' | 'resources';
 
@@ -39,16 +39,6 @@ type ApiService = {
 
 type ResourceMetric = { label: string; value: number; max: number; unit: string; icon: React.ElementType };
 
-// ── Approval Types ────────────────────────────────────────────────────────────
-type ApprovalStage = {
-  id: string; name: string; role: UserRole; slaHours: number;
-  required: boolean; autoEscalate: boolean;
-};
-type ApprovalRule = {
-  id: string; name: string; condition: string;
-  action: 'auto_approve' | 'skip_stage' | 'escalate'; enabled: boolean;
-};
-
 // ── Error Code Types ──────────────────────────────────────────────────────────
 type ErrSeverity = 'Critical' | 'Warning' | 'Info';
 type ErrCategory = 'Validation' | 'Document' | 'Network' | 'System' | 'Integration' | 'Authentication';
@@ -66,16 +56,6 @@ type NotifEvent = {
 };
 
 // ── Seed Data ─────────────────────────────────────────────────────────────────
-const SEED_STAGES: ApprovalStage[] = [
-  { id: 'S1', name: 'Agent Submission',      role: 'agent',   slaHours: 24, required: true,  autoEscalate: true  },
-  { id: 'S2', name: 'Auditor Verification',  role: 'auditor', slaHours: 48, required: true,  autoEscalate: true  },
-  { id: 'S3', name: 'Admin Final Approval',  role: 'admin',   slaHours: 24, required: false, autoEscalate: false },
-];
-const SEED_RULES: ApprovalRule[] = [
-  { id: 'R1', name: 'Pre-approved Customers', condition: 'Risk score ≥ 90 AND service = Prepaid',                 action: 'auto_approve', enabled: true  },
-  { id: 'R2', name: 'Skip Final for Low-Risk', condition: 'Risk score ≥ 80 AND plan value < AFN 5,000/mo',       action: 'skip_stage',   enabled: false },
-  { id: 'R3', name: 'Escalate High-Value Corporate', condition: 'Type = Corporate AND plan > AFN 50,000/mo',     action: 'escalate',     enabled: true  },
-];
 const SEED_ERRORS: ErrorCode[] = [
   { id:'EC1',  code:'ERR-1001', category:'Validation',     message:'Required field missing',       detail:'One or more mandatory CAF fields were not filled.',           severity:'Warning',  retryable:true,  active:true  },
   { id:'EC2',  code:'ERR-1002', category:'Validation',     message:'Invalid ID number format',     detail:'Tazkira or passport number does not match expected format.',   severity:'Warning',  retryable:true,  active:true  },
@@ -253,24 +233,18 @@ export function SystemManagement({ category, onNavigate }: {
   const { i18n } = useTranslation();
 
   // Navigation
-  const [bizPage, setBizPage]       = useState<BusinessPage>('approval');
+  const [bizPage, setBizPage]       = useState<BusinessPage>('notifications');
   const [accessPage, setAccessPage] = useState<AccessPage>('users');
   const [infraPage, setInfraPage]   = useState<InfraPage>('storage');
 
   // Users state
-  const [users, setUsers]             = useState<User[]>(PREDEFINED_USERS);
+  const [users, setUsers]             = useState<User[]>([]);
+  useEffect(() => { fetch('/api/users').then(response => response.json()).then(rows => { if (Array.isArray(rows)) setUsers(rows); }); }, []);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [isAddingUser, setIsAddingUser] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   // Approval state
-  const [stages, setStages] = useState<ApprovalStage[]>(SEED_STAGES);
-  const [rules, setRules]   = useState<ApprovalRule[]>(SEED_RULES);
-  const [editingStage, setEditingStage] = useState<ApprovalStage | null>(null);
-  const [reqReason, setReqReason]       = useState(true);
-  const [allowResubmit, setAllowResubmit] = useState(true);
-  const [twoLevelCorp, setTwoLevelCorp] = useState(true);
-  const [lockOnReview, setLockOnReview] = useState(false);
 
   // Error codes state
   const [errorCodes, setErrorCodes]           = useState<ErrorCode[]>(SEED_ERRORS);
@@ -439,7 +413,6 @@ export function SystemManagement({ category, onNavigate }: {
             {/* Sub-tabs */}
             <div className="flex gap-1 border-b border-slate-200">
               {([
-                { id:'approval'    as BusinessPage, label:'Approval Process', icon: GitBranch },
                 { id:'error-codes' as BusinessPage, label:'Error Codes',      icon: Code2 },
                 { id:'notifications' as BusinessPage, label:'Notifications',  icon: Bell },
               ]).map((t) => (
@@ -451,96 +424,6 @@ export function SystemManagement({ category, onNavigate }: {
                 </button>
               ))}
             </div>
-
-            {/* Approval Process */}
-            {bizPage === 'approval' && (
-              <div className="space-y-6">
-                <div className="bg-white rounded-xl border border-slate-200 p-6">
-                  <div className="flex items-center justify-between mb-5">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-800">Approval Pipeline</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Sequential stages — optional stages may be skipped by rules below</p>
-                    </div>
-                    <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 transition-all">
-                      <Plus size={13} /> Add Stage
-                    </button>
-                  </div>
-                  <div className="flex flex-col lg:flex-row items-stretch gap-3">
-                    {stages.map((stage, idx) => (
-                      <React.Fragment key={stage.id}>
-                        <div className={cn('flex-1 rounded-xl border-2 p-5 relative group transition-all',
-                          stage.required ? 'border-indigo-200 bg-indigo-50/30' : 'border-dashed border-slate-200 bg-white')}>
-                          {!stage.required && (
-                            <span className="absolute top-3 right-3 text-[9px] font-bold uppercase bg-slate-200 text-slate-500 px-2 py-0.5 rounded tracking-wider">Optional</span>
-                          )}
-                          <div className="flex items-center gap-2 mb-3">
-                            <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">{idx + 1}</span>
-                            <p className="text-sm font-bold text-slate-800">{stage.name}</p>
-                          </div>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex justify-between"><span className="text-slate-500">Assigned to</span><span className={cn('px-2 py-0.5 rounded font-bold uppercase text-[10px]', getRoleColor(stage.role))}>{getRoleDisplayName(stage.role)}</span></div>
-                            <div className="flex justify-between"><span className="text-slate-500">SLA</span><span className={cn('font-bold', stage.slaHours<=24?'text-emerald-600':stage.slaHours<=48?'text-amber-600':'text-rose-600')}>{stage.slaHours}h</span></div>
-                            <div className="flex justify-between items-center"><span className="text-slate-500">Auto-escalate</span>
-                              <Toggle enabled={stage.autoEscalate} onChange={() => setStages((p) => p.map((s) => s.id===stage.id ? {...s,autoEscalate:!s.autoEscalate} : s))} />
-                            </div>
-                          </div>
-                          <button type="button" onClick={() => setEditingStage(stage)}
-                            className="mt-4 w-full py-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-white border border-indigo-200 rounded-lg hover:bg-indigo-50 transition-all opacity-0 group-hover:opacity-100">
-                            Configure
-                          </button>
-                        </div>
-                        {idx < stages.length - 1 && <div className="hidden lg:flex items-center text-slate-300"><ArrowRight size={18} /></div>}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 p-6">
-                  <div className="flex items-center justify-between mb-5">
-                    <div><h3 className="text-sm font-bold text-slate-800">Approval Rules</h3><p className="text-xs text-slate-500 mt-0.5">Evaluated before each stage in order</p></div>
-                    <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 transition-all"><Plus size={13} /> Add Rule</button>
-                  </div>
-                  <div className="space-y-3">
-                    {rules.map((rule, idx) => (
-                      <div key={rule.id} className={cn('flex items-start gap-4 p-4 rounded-xl border transition-all', rule.enabled ? 'border-indigo-100 bg-indigo-50/20' : 'border-slate-100 bg-slate-50 opacity-50')}>
-                        <span className="w-5 h-5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{idx+1}</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <p className="text-sm font-bold text-slate-800">{rule.name}</p>
-                            <span className={cn('text-[9px] font-bold uppercase px-2 py-0.5 rounded tracking-wider',
-                              rule.action==='auto_approve'?'bg-emerald-100 text-emerald-700':rule.action==='skip_stage'?'bg-sky-100 text-sky-700':'bg-amber-100 text-amber-700')}>
-                              {rule.action==='auto_approve'?'Auto-approve':rule.action==='skip_stage'?'Skip stage':'Escalate'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-500 font-mono bg-slate-100 px-2 py-1 rounded inline-block">IF {rule.condition}</p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Toggle enabled={rule.enabled} onChange={() => setRules((p) => p.map((r) => r.id===rule.id ? {...r,enabled:!r.enabled} : r))} />
-                          <button type="button" className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"><Edit2 size={13} /></button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 p-6">
-                  <h3 className="text-sm font-bold text-slate-800 mb-4">Global Approval Settings</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {[
-                      { label:'Require rejection reason', sub:'Auditors must enter a reason when rejecting', val:reqReason, set:setReqReason },
-                      { label:'Allow resubmission after rejection', sub:'Agents may resubmit (max 3 attempts)', val:allowResubmit, set:setAllowResubmit },
-                      { label:'Two-level approval for Corporate', sub:'Corporate CAFs require Auditor + Admin', val:twoLevelCorp, set:setTwoLevelCorp },
-                      { label:'Lock CAF during review', sub:'Prevent agents from editing while under audit', val:lockOnReview, set:setLockOnReview },
-                    ].map(({ label, sub, val, set }) => (
-                      <div key={label} className="flex items-start gap-3 p-4 rounded-xl border border-slate-100 bg-slate-50/50">
-                        <div className="flex-1"><p className="text-sm font-semibold text-slate-800">{label}</p><p className="text-xs text-slate-500 mt-0.5">{sub}</p></div>
-                        <Toggle enabled={val} onChange={() => set(!val)} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Error Codes */}
             {bizPage === 'error-codes' && (
@@ -1040,7 +923,8 @@ export function SystemManagement({ category, onNavigate }: {
             </div>
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
               <button type="button" onClick={()=>{setEditingUser(null);setIsAddingUser(false);}} className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">Cancel</button>
-              <button type="button" onClick={()=>{if(!editingUser)return;if(isAddingUser){setUsers([...users,editingUser]);}else{setUsers(users.map((u)=>u.id===editingUser.id?editingUser:u));}setEditingUser(null);setIsAddingUser(false);}}
+              <select aria-label="Direct manager" value={editingUser.managerId || ''} onChange={event => setEditingUser({...editingUser,managerId:event.target.value})} className="rounded border p-2"><option value="">No manager</option>{users.filter(user=>user.id!==editingUser.id && user.isActive).map(user=><option key={user.id} value={user.id}>{user.fullName}</option>)}</select>
+              <button type="button" onClick={async ()=>{if(!editingUser)return; const response = await fetch('/api/users/'+editingUser.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingUser)}); const saved=await response.json(); if(!response.ok){alert(saved.error);return;} setUsers(previous=>[...previous.filter(user=>user.id!==saved.id),saved]);setEditingUser(null);setIsAddingUser(false);}}
                 className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-all"><Save size={14}/>Save</button>
             </div>
           </motion.div>
@@ -1058,7 +942,7 @@ export function SystemManagement({ category, onNavigate }: {
             <p className="text-sm text-slate-600 mb-6">Are you sure you want to delete this user? All associated data will be permanently removed.</p>
             <div className="flex items-center justify-end gap-3">
               <button type="button" onClick={()=>setDeleteConfirm(null)} className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">Cancel</button>
-              <button type="button" onClick={()=>{setUsers(users.filter((u)=>u.id!==deleteConfirm));setDeleteConfirm(null);}} className="px-4 py-2 bg-rose-600 text-white rounded-lg text-sm font-medium hover:bg-rose-700 transition-all">Delete</button>
+              <button type="button" onClick={async ()=>{const user=users.find(item=>item.id===deleteConfirm);if(!user)return;const response=await fetch('/api/users/'+user.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...user,isActive:false})});if(!response.ok){alert((await response.json()).error);return;}setUsers(users.map(item=>item.id===user.id?{...item,isActive:false}:item));setDeleteConfirm(null);}} className="px-4 py-2 bg-rose-600 text-white rounded-lg text-sm font-medium hover:bg-rose-700 transition-all">Delete</button>
             </div>
           </motion.div>
         </div>
@@ -1112,49 +996,6 @@ export function SystemManagement({ category, onNavigate }: {
         </div>
       )}
 
-      {/* Configure stage */}
-      {editingStage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <motion.div initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} className="bg-white rounded-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-800">Configure Stage</h3>
-              <button type="button" onClick={()=>setEditingStage(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-lg"><X size={17}/></button>
-            </div>
-            <div className="p-6 space-y-4">
-              <div><label className="block text-xs font-bold text-slate-600 mb-2">Stage Name</label>
-                <input type="text" value={editingStage.name} onChange={(e)=>setEditingStage({...editingStage,name:e.target.value})}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/></div>
-              <div><label className="block text-xs font-bold text-slate-600 mb-2">Assigned Role</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['admin','agent','auditor'] as UserRole[]).map((role)=>(
-                    <button key={role} type="button" onClick={()=>setEditingStage({...editingStage,role})}
-                      className={cn('py-2 rounded-lg text-xs font-bold uppercase transition-all border-2',editingStage.role===role?'border-indigo-600 bg-indigo-50 text-indigo-700':'border-slate-200 bg-white text-slate-600')}>
-                      {getRoleDisplayName(role)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div><label className="block text-xs font-bold text-slate-600 mb-2">SLA (hours)</label>
-                <input type="number" min={1} max={240} value={editingStage.slaHours} onChange={(e)=>setEditingStage({...editingStage,slaHours:Number(e.target.value)})}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/></div>
-              {[
-                {label:'Required stage',key:'required' as const,sub:'Cannot be skipped by rules'},
-                {label:'Auto-escalate on SLA breach',key:'autoEscalate' as const,sub:'Notify escalation role when SLA exceeded'},
-              ].map(({label,key,sub})=>(
-                <div key={key} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                  <div><p className="text-sm font-medium text-slate-700">{label}</p><p className="text-xs text-slate-500">{sub}</p></div>
-                  <Toggle enabled={editingStage[key]} onChange={()=>setEditingStage({...editingStage,[key]:!editingStage[key]})}/>
-                </div>
-              ))}
-            </div>
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
-              <button type="button" onClick={()=>setEditingStage(null)} className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-              <button type="button" onClick={()=>{setStages(p=>p.map(s=>s.id===editingStage.id?editingStage:s));setEditingStage(null);}}
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700"><Save size={14}/>Save</button>
-            </div>
-          </motion.div>
-        </div>
-      )}
     </div>
   );
 }

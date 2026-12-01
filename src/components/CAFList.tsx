@@ -12,7 +12,6 @@ import type { CAFStatus, CustomerApplicationForm } from '../types';
 import { useTranslation } from 'react-i18next';
 
 interface CAFListProps {
-  onCorrect?: (caf: any) => void;
   onNewEntry?: () => void;
   onView?: (caf: any) => void;
   shortcut?: ApplicationShortcut;
@@ -20,7 +19,7 @@ interface CAFListProps {
   user: any;
 }
 
-export default function CAFList({ onCorrect, onNewEntry, onView, user, shortcut, onClearShortcut }: CAFListProps) {
+export default function CAFList({ onNewEntry, onView, user, shortcut, onClearShortcut }: CAFListProps) {
   const { getFilteredCAFs } = useApplications();
   const { t } = useTranslation();
   const cafs = getFilteredCAFs(user).filter(caf => {
@@ -109,15 +108,6 @@ export default function CAFList({ onCorrect, onNewEntry, onView, user, shortcut,
                   </td>
                   <td className="px-8 py-5 text-right">
                     <div className="flex items-center justify-end gap-2">
-                       {caf.status === 'Correction' && (
-                         <button
-                           onClick={(e) => { e.stopPropagation(); onCorrect?.(caf); }}
-                           className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
-                           title={t('caf_list.correct_submission')}
-                         >
-                           <UserPlus size={18} />
-                         </button>
-                       )}
                        <button
                          onClick={(e) => { e.stopPropagation(); onView?.(caf); }}
                          className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"

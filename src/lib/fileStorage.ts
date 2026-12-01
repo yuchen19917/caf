@@ -138,7 +138,7 @@ class FileStorageManager {
 
   downloadFile(file: UploadedFile): void {
     const link = document.createElement('a');
-    link.href = file.data;
+    link.href = /^FILE-[a-f0-9-]{36}$/i.test(file.id) ? '/api/document-content/' + file.id + '?download=1' : file.data;
     link.download = file.name;
     document.body.appendChild(link);
     link.click();

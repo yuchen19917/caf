@@ -1,3 +1,5 @@
+import { installDocumentServices } from './documents.mjs';
+import { installOperations } from './operations.mjs';
 import express from 'express';
 import fs from 'fs/promises';
 import path from 'path';
@@ -12,7 +14,25 @@ const PORT = 4000;
 
 const app = express();
 app.use(express.json({ limit: '50mb' }));
+app.use('/api', (req, res, next) => {
+  const resource = req.path;
+  res.on('finish', () => {
+    if (resource.startsWith('/auth/') || res.statusCode === 401 || res.statusCode === 403) {
+      void documentSecurity.audit(req, req.method + ' ' + resource, resource, res.statusCode < 400 ? 'allowed' : 'denied').catch(console.error);
+    }
+  });
+  next();
+});
 
+let pendingWrite = Promise.resolve();
+const serializeWrite = handler => (req, res, next) => {
+  const result = pendingWrite.then(() => handler(req, res));
+  pendingWrite = result.catch(() => {});
+  result.catch(next);
+};
+
+installOperations(app, { readJson, writeJson, ensureCafs, serializeWrite, dataDir: DATA_DIR, seedUsers: [] });
+const documentSecurity = installDocumentServices(app, { readJson, writeJson, dataDir: DATA_DIR, serializeWrite });
 // Uploaded evidence must be available to reviewers on other devices and accounts.
 app.post('/api/files', async (req, res) => {
   try {
@@ -26,7 +46,7 @@ app.post('/api/files', async (req, res) => {
     const bytes = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
     if (bytes.length !== size) return res.status(400).json({ error: 'Attachment size does not match.' });
     const id = `FILE-${randomUUID()}`;
-    const file = { id, name: name.trim(), type, size, data, category: String(category ?? ''), uploadDate: new Date().toISOString() };
+    const file = { id, uploadedBy: req.actor.id, name: name.trim(), type, size, data, category: String(category ?? ''), uploadDate: new Date().toISOString() };
     await fs.mkdir(UPLOAD_DIR, { recursive: true });
     await writeJson(path.join('uploads', `${id}.json`), file);
     res.status(201).json(file);
@@ -36,6 +56,8 @@ app.post('/api/files', async (req, res) => {
 });
 
 app.get('/api/files/:id', async (req, res) => {
+  if (!await documentSecurity.allowed(req, req.params.id)) { await documentSecurity.audit(req,'document_view',req.params.id,'denied'); return res.status(403).json({error:'Document access denied.'}); }
+  await documentSecurity.audit(req,'document_view',req.params.id);
   if (!/^FILE-[a-f0-9-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: 'Invalid file ID.' });
   const file = await readJson(path.join('uploads', `${req.params.id}.json`));
   if (!file) return res.status(404).json({ error: 'File not found.' });
@@ -51,13 +73,6 @@ app.delete('/api/files/:id', async (req, res) => {
   await fs.rm(path.join(UPLOAD_DIR, `${req.params.id}.json`), { force: true });
   res.json({ ok: true });
 });
-
-let pendingWrite = Promise.resolve();
-const serializeWrite = handler => (req, res, next) => {
-  const result = pendingWrite.then(() => handler(req, res));
-  pendingWrite = result.catch(() => {});
-  result.catch(next);
-};
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 async function readJson(file) {

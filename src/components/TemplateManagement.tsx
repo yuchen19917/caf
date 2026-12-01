@@ -1,14 +1,13 @@
+import { systemText } from '../lib/systemText';
 import { renderBlueprint, getTemplatePreviewValues } from '../lib/blueprintPreview';
 import { PreviewDrawer } from './PreviewDrawer';
-import { RecordList } from './RecordList';
+import { TemplateDirectory } from './TemplateDirectory';
 import React, { useState, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Layers, 
   Plus, 
   Edit2, 
-  Trash2, 
-  MoreVertical,
   Globe,
   Building2,
   X,
@@ -22,8 +21,6 @@ import {
   Mail,
   Package,
   CreditCard,
-  Download,
-  Settings,
 } from 'lucide-react';
 import { useTemplates } from '../hooks/useTemplates';
 import { PrepaidTemplateEditor } from './PrepaidTemplateEditor';
@@ -62,12 +59,16 @@ function fieldTypeLabel(type: string, t: TFunction): string {
   return t(`templates_page.field_type_${type}`, { defaultValue: type });
 }
 
-export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = false }: {
-  onOpenGlobalRules?: () => void;
+export function TemplateManagement({ canPublishPrepaid = false }: {
   canPublishPrepaid?: boolean;
 } = {}) {
   const { t, i18n } = useTranslation();
   const { templates, setTemplates } = useTemplates();
+  const [categories, setCategories] = useState<string[]>(() => {
+    try { const saved = JSON.parse(localStorage.getItem('caf_template_categories') || 'null'); return Array.isArray(saved) ? saved : ['CAF forms', 'Service agreements']; }
+    catch { return ['CAF forms', 'Service agreements']; }
+  });
+  const saveCategories = (next: string[]) => { setCategories(next); localStorage.setItem('caf_template_categories', JSON.stringify(next)); };
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [showPrepaidRules, setShowPrepaidRules] = useState(false);
@@ -121,6 +122,7 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
       businessType: 'SIM Registration',
       channel: 'Direct',
       product: '',
+      category: categories[0] || '',
       isActive: true,
       termsAndConditions: t('templates_page.default_declaration_html')
     });
@@ -143,6 +145,7 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
       businessType: tpl.businessType,
       channel: tpl.channel,
       product: tpl.product,
+      category: tpl.category || (/agreement|contract|协议|合同/i.test(tpl.name) ? 'Service agreements' : 'CAF forms'),
       isActive: tpl.isActive,
       isFullPageTerms: tpl.isFullPageTerms,
       termsAndConditions: tpl.termsAndConditions
@@ -241,7 +244,7 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
   }
 
   const renderBlueprintPreview = (tpl: CAFTemplate) => (
-    <div dangerouslySetInnerHTML={{ __html: renderBlueprint(tpl, getTemplatePreviewValues(tpl), t('templates_page.paper_format')) }} />
+    <div dangerouslySetInnerHTML={{ __html: renderBlueprint(tpl, getTemplatePreviewValues(), t('templates_page.paper_format')) }} />
   );
 
   const handleSaveTemplate = (e: React.FormEvent) => {
@@ -301,12 +304,6 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
           <p className="text-slate-500 text-sm mt-1 font-medium">{t('templates_page.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {onOpenGlobalRules && (
-            <button type="button" onClick={onOpenGlobalRules}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-              <Globe size={15} /> {t('common.global_rules')}
-            </button>
-          )}
           <button type="button" onClick={handleOpenCreate}
             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
             <Plus size={15} /> {t('templates_page.create_button')}
@@ -314,87 +311,13 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
         </div>
       </div>
 
-      <RecordList<CAFTemplate> rows={templates}
-        columns={['table_name', 'table_code', 'filter_customer', 'field_business_type', 'filter_channel', 'field_product', 'table_status', 'table_actions'].map(key => t('templates_page.' + key))}
-        filters={[
-          { label: t('templates_page.table_name'), value: tpl => tpl.name, mode: 'text' },
-          { label: t('templates_page.table_code'), value: tpl => tpl.id, mode: 'text' },
-          { label: t('templates_page.filter_customer'), value: tpl => tpl.customerType, display: value => customerTypeLabel(value, t) },
-          { label: t('templates_page.field_business_type'), value: tpl => tpl.businessType, mode: 'text' },
-          { label: t('templates_page.filter_channel'), value: tpl => tpl.channel, display: value => channelLabel(value, t) },
-          { label: t('templates_page.field_product'), value: tpl => tpl.product, mode: 'text' },
-          { label: t('templates_page.table_status'), value: tpl => tpl.isActive ? 'active' : 'draft',
-            display: value => t('templates_page.status_' + value) },
-        ]}
-        renderRow={tpl => (
-              <tr key={tpl.id} className="hover:bg-slate-50/50 transition-colors">
-                <td className="px-4 py-3 text-sm font-semibold text-slate-800">{tpl.name}</td>
-                <td className="px-4 py-3 text-xs font-medium text-slate-600">{tpl.id}</td>
-                <td className="px-4 py-3">
-                  <span className={cn('rounded px-2 py-0.5 text-xs font-semibold',
-                    tpl.customerType === 'Individual' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700')}>
-                    {customerTypeLabel(tpl.customerType, t)}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-xs text-slate-700">{tpl.businessType}</td>
-                <td className="px-4 py-3 text-xs text-slate-700">{channelLabel(tpl.channel, t)}</td>
-                <td className="px-4 py-3 text-xs text-slate-700">{tpl.product}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <div className={cn("w-2 h-2 rounded-full", tpl.isActive ? "bg-emerald-500" : "bg-slate-300")} />
-                    <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
-                      {tpl.isActive ? t('templates_page.status_active') : t('templates_page.status_draft')}
-                    </span>
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-1">
-                    <button 
-                      onClick={() => {
-                        setSelectedTemplate(tpl);
-                        setPreviewZoom(1);
-                        setIsViewModalOpen(true);
-                        setShowPreviewDetails(false);
-                      }}
-                      className="p-2 text-slate-300 hover:text-indigo-600 transition-colors" 
-                      title={t('templates_page.title_view_blueprint')}
-                    >
-                      <Eye size={16} />
-                    </button>
-                    <button 
-                      onClick={() => handleDownloadTemplate(tpl)}
-                      className="p-2 text-slate-300 hover:text-emerald-600 transition-colors" 
-                      title="Download Template"
-                    >
-                      <Download size={16} />
-                    </button>
-                    <button 
-                      onClick={() => handleOpenEdit(tpl)}
-                      className="p-2 text-slate-300 hover:text-indigo-600 transition-colors" 
-                      title={t('templates_page.title_edit_structure')}
-                    >
-                      <Edit2 size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteTemplate(tpl, e)}
-                      className="p-2 text-slate-300 hover:text-rose-600 transition-colors"
-                      title={t('templates_page.title_delete')}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                    {tpl.id === 'TPL-IND-PRE-001' ? <button type="button"
-                      onClick={() => setShowPrepaidRules(true)}
-                      className="p-2 text-slate-500 hover:text-indigo-600"
-                      title={t('templates_page.prepaid_rules')} aria-label={t('templates_page.prepaid_rules')}>
-                      <Settings size={16} />
-                    </button> : <button className="p-2 text-slate-300 hover:text-slate-900 transition-colors">
-                      <MoreVertical size={16} />
-                    </button>}
-                  </div>
-                </td>
-              </tr>
-        )}
+      <TemplateDirectory templates={templates} categories={categories} onCategoriesChange={saveCategories}
+        onAssignCategory={(tpl, category) => setTemplates(prev => prev.map(row => row.id === tpl.id ? { ...row, category } : row))}
+        onPreview={tpl => { setSelectedTemplate(tpl); setPreviewZoom(1); setIsViewModalOpen(true); setShowPreviewDetails(false); }}
+        onEdit={handleOpenEdit}
+        onDownload={handleDownloadTemplate}
+        onDelete={handleDeleteTemplate}
+        onRules={() => setShowPrepaidRules(true)}
       />
 
       {showPrepaidRules && (
@@ -450,7 +373,7 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
                   />
                 </div>
                 
-                <div className="space-y-2">
+              <div className="space-y-2">
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('templates_page.field_customer_type')}</label>
                   <select 
                     className="w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 focus:outline-none transition-all text-sm font-medium"
@@ -500,6 +423,14 @@ export function TemplateManagement({ onOpenGlobalRules, canPublishPrepaid = fals
                 </div>
 
               </div>
+
+                <label className="block max-w-sm space-y-1 text-sm font-medium text-slate-700">
+                  {systemText("Template category")}
+                  <select value={newTemplate.category || ''} onChange={e => setNewTemplate({ ...newTemplate, category: e.target.value })} className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2">
+                    <option value="">{systemText("Uncategorized")}</option>
+                    {categories.map(category => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                </label>
 
                 <details className="rounded-lg border border-slate-200 px-3 py-2">
                   <summary className="cursor-pointer text-sm font-medium text-slate-700">{t('templates_page.field_description')}</summary>

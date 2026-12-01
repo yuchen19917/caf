@@ -33,7 +33,7 @@ export function Login({ onLogin }: LoginProps) {
   };
 
   const toggleLanguage = () => {
-    const langs = ['en', 'dar', 'zh'];
+    const langs = ['en', 'dar'];
     const idx = langs.indexOf(i18n.language);
     const nextLang = langs[(idx + 1) % langs.length];
     i18n.changeLanguage(nextLang);
@@ -55,19 +55,19 @@ export function Login({ onLogin }: LoginProps) {
     }
 
     setLoading(true);
-    await new Promise(r => setTimeout(r, 900));
-    const user = authenticateUser(username, password);
-    setLoading(false);
-
-    if (user) {
+    try {
+      const response = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }), signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(t('login.error_invalid'));
+      const user = await response.json();
+      window.dispatchEvent(new Event('caf-authenticated'));
       onLogin(user);
-    } else {
-      setError(t('login.error_invalid'));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to sign in.');
       refreshCaptcha();
-    }
+    } finally { setLoading(false); }
   };
 
-  const langLabel = i18n.language === 'en' ? 'EN' : i18n.language === 'dar' ? 'دری' : 'ZH';
+  const langLabel = i18n.language === 'dar' ? 'دری' : 'EN';
 
   return (
     <div className="min-h-screen flex">
