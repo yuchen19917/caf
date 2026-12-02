@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "concurrently -n API,WEB -c cyan,blue \"node server/index.mjs\" \"vite preview\"",
-    "dev": "concurrently -n API,VITE -c cyan,blue \"node server/index.mjs\" \"vite --port=3000 --host=0.0.0.0\"",
+    "dev": "node scripts/dev.mjs",
     "server": "node server/index.mjs",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",

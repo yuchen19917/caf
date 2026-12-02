@@ -62,6 +62,7 @@ export interface PrepaidTemplate {
 }
 
 export interface CustomerApplicationForm {
+  access?: { canReview: boolean; canArchive: boolean; canFulfill: boolean };
   blueprintSnapshot?: CAFTemplate;
   templateValues?: Record<string, string>;
   history?: {
@@ -95,6 +96,8 @@ export interface CustomerApplicationForm {
   documents: Document[];
   createdBy?: string; // User ID of the creator
   createdByUsername?: string; // Username of the creator
+  createdByName?: string;
+  msisdn?: string; // Service mobile number, distinct from the contact number.
   corporateDetails?: {
     companyRegNo: string;
     taxId: string;

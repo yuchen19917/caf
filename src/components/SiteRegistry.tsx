@@ -37,140 +37,496 @@ interface Site {
 
 const SITES: Site[] = [
   {
-    id: 'ATM-KBL-001', name: 'Kabul Central Tower', province: 'Kabul', city: 'Kabul City', towerType: 'GBT', lifecycle: 'Operations',
-    lat: '34.5260', lng: '69.1761', height: 45, activatedDate: '2020-09-15', leasedFrom: 'Ministry of Communications', leaseExpiry: '2030-09-14',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Pending' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Missing' },
-      { name: 'Tower Inspection Certificate', type: 'Safety', status: 'Present' },
-    ],
+    "id": "ASIAINFO-BJ-001",
+    "name": "Chaoyang Central Tower",
+    "province": "Beijing",
+    "city": "Beijing",
+    "towerType": "GBT",
+    "lifecycle": "Operations",
+    "lat": "39.9219",
+    "lng": "116.4436",
+    "height": 45,
+    "activatedDate": "2020-09-15",
+    "leasedFrom": "Beijing Chaoyang Property Services Co., Ltd.",
+    "leaseExpiry": "2030-09-14",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Pending"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Missing"
+      },
+      {
+        "name": "Tower Inspection Certificate",
+        "type": "Safety",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-KBL-002', name: 'Wazir Akbar Khan BTS', province: 'Kabul', city: 'Kabul City', towerType: 'Rooftop', lifecycle: 'Operations',
-    lat: '34.5280', lng: '69.1950', height: 18, activatedDate: '2021-12-10', leasedFrom: 'Private Owner (Hamid Sultani)', leaseExpiry: '2026-12-09',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Building Owner Consent', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Missing' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Missing' },
+    "id": "ASIAINFO-BJ-002",
+    "name": "Wangjing Rooftop BTS",
+    "province": "Beijing",
+    "city": "Beijing",
+    "towerType": "Rooftop",
+    "lifecycle": "Operations",
+    "lat": "40.0025",
+    "lng": "116.4808",
+    "height": 18,
+    "activatedDate": "2021-12-10",
+    "leasedFrom": "Private Owner (Li Wei)",
+    "leaseExpiry": "2026-12-09",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Building Owner Consent",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Missing"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Missing"
+      }
     ],
-    notes: 'Lease expiry December 2026 — renewal negotiation in progress.',
+    "notes": "Lease expiry December 2026 — renewal negotiation in progress."
   },
   {
-    id: 'ATM-KBL-003', name: 'Karte Char Node', province: 'Kabul', city: 'Kabul City', towerType: 'Monopole', lifecycle: 'Operations',
-    lat: '34.5120', lng: '69.1614', height: 36, activatedDate: '2022-07-20', leasedFrom: 'Kabul Municipality', leaseExpiry: '2032-07-19',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Present' },
-      { name: 'Tower Inspection Certificate', type: 'Safety', status: 'Present' },
-    ],
+    "id": "ASIAINFO-BJ-003",
+    "name": "Zhongguancun Network Node",
+    "province": "Beijing",
+    "city": "Beijing",
+    "towerType": "Monopole",
+    "lifecycle": "Operations",
+    "lat": "39.9847",
+    "lng": "116.3074",
+    "height": 36,
+    "activatedDate": "2022-07-20",
+    "leasedFrom": "Zhongguancun Science Park Property Services",
+    "leaseExpiry": "2032-07-19",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Present"
+      },
+      {
+        "name": "Tower Inspection Certificate",
+        "type": "Safety",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-KBL-004', name: 'Pul-e-Charkhi Micro', province: 'Kabul', city: 'Pul-e-Charkhi', towerType: 'COW', lifecycle: 'Construction',
-    lat: '34.5088', lng: '69.2831', height: 30, activatedDate: null, leasedFrom: 'Private Owner', leaseExpiry: '2035-07-01',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Pending' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Missing' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Missing' },
+    "id": "ASIAINFO-BJ-004",
+    "name": "Yizhuang Mobile Coverage Site",
+    "province": "Beijing",
+    "city": "Beijing",
+    "towerType": "COW",
+    "lifecycle": "Construction",
+    "lat": "39.7952",
+    "lng": "116.5063",
+    "height": 30,
+    "activatedDate": null,
+    "leasedFrom": "Yizhuang Industrial Park Management Co., Ltd.",
+    "leaseExpiry": "2035-07-01",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Pending"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Missing"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Missing"
+      }
     ],
-    notes: 'Civil works 70% complete. NOC application submitted to municipality.',
+    "notes": "Civil works 70% complete. Construction approval application submitted."
   },
   {
-    id: 'ATM-KDR-001', name: 'Kandahar Main Tower', province: 'Kandahar', city: 'Kandahar City', towerType: 'GBT', lifecycle: 'Operations',
-    lat: '31.6130', lng: '65.7100', height: 52, activatedDate: '2020-05-01', leasedFrom: 'Kandahar Province DPW', leaseExpiry: '2030-04-30',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Present' },
-    ],
+    "id": "ASIAINFO-SH-001",
+    "name": "Pudong Central Tower",
+    "province": "Shanghai",
+    "city": "Shanghai",
+    "towerType": "GBT",
+    "lifecycle": "Operations",
+    "lat": "31.2304",
+    "lng": "121.5447",
+    "height": 52,
+    "activatedDate": "2020-05-01",
+    "leasedFrom": "Pudong Infrastructure Services Co., Ltd.",
+    "leaseExpiry": "2030-04-30",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-KDR-002', name: 'Kandahar Airport BTS', province: 'Kandahar', city: 'Kandahar City', towerType: 'Lattice', lifecycle: 'Operations',
-    lat: '31.5060', lng: '65.8479', height: 60, activatedDate: '2021-01-15', leasedFrom: 'DMS Civil Aviation Authority', leaseExpiry: '2028-01-14',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'ACAA Permit', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Pending' },
-      { name: 'Height Clearance Certificate', type: 'Safety', status: 'Present' },
-    ],
+    "id": "ASIAINFO-SH-002",
+    "name": "Hongqiao Airport Area BTS",
+    "province": "Shanghai",
+    "city": "Shanghai",
+    "towerType": "Lattice",
+    "lifecycle": "Operations",
+    "lat": "31.1979",
+    "lng": "121.3363",
+    "height": 60,
+    "activatedDate": "2021-01-15",
+    "leasedFrom": "Hongqiao Business District Property Services",
+    "leaseExpiry": "2028-01-14",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Airport Area Construction Permit",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Pending"
+      },
+      {
+        "name": "Height Clearance Certificate",
+        "type": "Safety",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-HRT-001', name: 'Herat City BTS', province: 'Herat', city: 'Herat City', towerType: 'GBT', lifecycle: 'Operations',
-    lat: '34.3520', lng: '62.2042', height: 48, activatedDate: '2021-03-20', leasedFrom: 'Herat Municipality', leaseExpiry: '2031-03-19',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Present' },
-    ],
+    "id": "ASIAINFO-GZ-001",
+    "name": "Tianhe City BTS",
+    "province": "Guangdong",
+    "city": "Guangzhou",
+    "towerType": "GBT",
+    "lifecycle": "Operations",
+    "lat": "23.1352",
+    "lng": "113.3327",
+    "height": 48,
+    "activatedDate": "2021-03-20",
+    "leasedFrom": "Guangzhou Tianhe Property Services Co., Ltd.",
+    "leaseExpiry": "2031-03-19",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-HRT-002', name: 'Herat University Area', province: 'Herat', city: 'Herat City', towerType: 'Rooftop', lifecycle: 'Commissioning',
-    lat: '34.3780', lng: '62.1890', height: 20, activatedDate: null, leasedFrom: 'Herat University', leaseExpiry: '2033-07-01',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'University MOU', type: 'Legal', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Pending' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Pending' },
+    "id": "ASIAINFO-GZ-002",
+    "name": "Guangzhou University Town BTS",
+    "province": "Guangdong",
+    "city": "Guangzhou",
+    "towerType": "Rooftop",
+    "lifecycle": "Commissioning",
+    "lat": "23.0560",
+    "lng": "113.3960",
+    "height": 20,
+    "activatedDate": null,
+    "leasedFrom": "Guangzhou University Town Property Services",
+    "leaseExpiry": "2033-07-01",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Campus Property Agreement",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Pending"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Pending"
+      }
     ],
-    notes: 'Equipment installation complete. Awaiting ATRA site inspection for commissioning.',
+    "notes": "Equipment installation complete. Awaiting regional acceptance inspection for commissioning."
   },
   {
-    id: 'ATM-MZR-001', name: 'Mazar-i-Sharif Central', province: 'Mazar-i-Sharif', city: 'Mazar-i-Sharif', towerType: 'GBT', lifecycle: 'Operations',
-    lat: '36.7090', lng: '67.1100', height: 45, activatedDate: '2021-10-01', leasedFrom: 'Balkh Province Authority', leaseExpiry: '2031-09-30',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Present' },
-    ],
+    "id": "ASIAINFO-SZ-001",
+    "name": "Nanshan Science Park Tower",
+    "province": "Guangdong",
+    "city": "Shenzhen",
+    "towerType": "GBT",
+    "lifecycle": "Operations",
+    "lat": "22.5406",
+    "lng": "113.9510",
+    "height": 45,
+    "activatedDate": "2021-10-01",
+    "leasedFrom": "Nanshan Science Park Property Services",
+    "leaseExpiry": "2031-09-30",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-JLB-001', name: 'Jalalabad City Tower', province: 'Jalalabad', city: 'Jalalabad', towerType: 'Monopole', lifecycle: 'Operations',
-    lat: '34.4415', lng: '70.4380', height: 40, activatedDate: '2022-03-15', leasedFrom: 'Nangarhar Municipality', leaseExpiry: '2032-03-14',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Pending' },
-    ],
+    "id": "ASIAINFO-HZ-001",
+    "name": "Binjiang City Tower",
+    "province": "Zhejiang",
+    "city": "Hangzhou",
+    "towerType": "Monopole",
+    "lifecycle": "Operations",
+    "lat": "30.2084",
+    "lng": "120.2102",
+    "height": 40,
+    "activatedDate": "2022-03-15",
+    "leasedFrom": "Hangzhou Binjiang Property Services Co., Ltd.",
+    "leaseExpiry": "2032-03-14",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Pending"
+      }
+    ]
   },
   {
-    id: 'ATM-KND-001', name: 'Kunduz North BTS', province: 'Kunduz', city: 'Kunduz City', towerType: 'GBT', lifecycle: 'Operations',
-    lat: '36.7290', lng: '68.8720', height: 42, activatedDate: '2022-11-01', leasedFrom: 'Kunduz Municipality', leaseExpiry: '2032-10-30',
-    docs: [
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Present' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Present' },
-      { name: 'Acceptance Test Report', type: 'Technical', status: 'Present' },
-      { name: 'EMF Certificate', type: 'Regulatory', status: 'Present' },
-      { name: 'DG Service Record (2026)', type: 'Maintenance', status: 'Present' },
-    ],
+    "id": "ASIAINFO-NJ-001",
+    "name": "Jiangning North BTS",
+    "province": "Jiangsu",
+    "city": "Nanjing",
+    "towerType": "GBT",
+    "lifecycle": "Operations",
+    "lat": "31.9522",
+    "lng": "118.8460",
+    "height": 42,
+    "activatedDate": "2022-11-01",
+    "leasedFrom": "Nanjing Jiangning Infrastructure Co., Ltd.",
+    "leaseExpiry": "2032-10-30",
+    "docs": [
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Present"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Acceptance Test Report",
+        "type": "Technical",
+        "status": "Present"
+      },
+      {
+        "name": "EMF Certificate",
+        "type": "Regulatory",
+        "status": "Present"
+      },
+      {
+        "name": "Backup Power Maintenance Record (2026)",
+        "type": "Maintenance",
+        "status": "Present"
+      }
+    ]
   },
   {
-    id: 'ATM-BMY-001', name: 'Bamyan Town Relay', province: 'Bamyan', city: 'Bamyan', towerType: 'Lattice', lifecycle: 'Acquisition',
-    lat: '34.8210', lng: '67.8230', height: 55, activatedDate: null, leasedFrom: 'TBD — Site survey ongoing', leaseExpiry: '2036-07-01',
-    docs: [
-      { name: 'Site Survey Report', type: 'Technical', status: 'Pending' },
-      { name: 'Site Lease Deed', type: 'Legal', status: 'Missing' },
-      { name: 'Municipal NOC', type: 'Regulatory', status: 'Missing' },
+    "id": "ASIAINFO-CD-001",
+    "name": "Tianfu New Area Relay",
+    "province": "Sichuan",
+    "city": "Chengdu",
+    "towerType": "Lattice",
+    "lifecycle": "Acquisition",
+    "lat": "30.4182",
+    "lng": "104.0608",
+    "height": 55,
+    "activatedDate": null,
+    "leasedFrom": "Tianfu New Area Development Co., Ltd.",
+    "leaseExpiry": "2036-07-01",
+    "docs": [
+      {
+        "name": "Site Survey Report",
+        "type": "Technical",
+        "status": "Pending"
+      },
+      {
+        "name": "Site Lease Deed",
+        "type": "Legal",
+        "status": "Missing"
+      },
+      {
+        "name": "Site Construction Approval",
+        "type": "Regulatory",
+        "status": "Missing"
+      }
     ],
-    notes: 'Feasibility study completed Q3 2026. Lease negotiation with landowner starting Q4 2026.',
-  },
+    "notes": "Feasibility study completed Q3 2026. Lease negotiation with landowner starting Q4 2026."
+  }
 ];
 
 const LIFECYCLE_STAGES: LifecycleStage[] = ['Acquisition', 'Construction', 'Commissioning', 'Operations', 'Decommissioning'];

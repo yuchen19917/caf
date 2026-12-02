@@ -1,4 +1,5 @@
 import { WorkflowProgress } from './WorkflowProgress';
+import { systemText } from '../lib/systemText';
 import { FulfillmentPanel } from './FulfillmentPanel';
 import { cafApi } from '../lib/api';
 import { loadAttachment } from '../lib/attachmentFile';
@@ -151,14 +152,16 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
       <div><h2 className="text-3xl font-bold text-slate-800">{t('audit_portal.queue_title')}</h2>
         <p className="mt-1 text-sm text-slate-500">Review customer registration details, supporting documents and the selected service before making a decision.</p></div>
       <RecordList<CustomerApplicationForm> rows={queue}
-        columns={[t('document_library.caf_number'), t('caf_list.col_customer'), t('caf_list.col_type'),
+        columns={[t('document_library.caf_number'), t('caf_list.col_customer'), 'MSISDN', systemText('Initiator'), t('caf_list.col_type'),
           t('record_list.service'), 'Plan / Product', 'Submitted', t('caf_list.col_status'), t('templates_page.table_actions')]}
-        search={caf => [caf.id, caf.fullName, caf.serviceType, caf.planName, caf.blueprintSnapshot?.name || '']}
+        search={caf => [caf.id, caf.fullName, caf.msisdn, caf.createdByName, caf.createdByUsername, caf.serviceType, caf.planName, caf.blueprintSnapshot?.name || '']}
         filters={[{ label: t('caf_list.col_status'), value: caf => caf.status, display: value => translateCafStatus(value, t) }]}
         renderRow={caf => (
           <tr key={caf.id} className={selectedAudit?.id === caf.id ? 'bg-indigo-50' : 'hover:bg-slate-50'}>
             <td>{caf.id}</td>
             <td>{caf.fullName}</td>
+            <td className="whitespace-nowrap">{caf.msisdn || '—'}</td>
+            <td><span className="block">{caf.createdByName || caf.createdByUsername || '—'}</span><span className="text-xs text-slate-400">{caf.createdByUsername}</span></td>
             <td>{caf.customerType}</td>
             <td>{translateServiceType(caf.serviceType, t)}</td>
             <td>{caf.planName || caf.blueprintSnapshot?.product || '—'}</td>
@@ -214,7 +217,7 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
               <button
                 type="button"
                 onClick={() => submitReview(selectedAudit.status === 'Approved' ? 'archived' : 'approved')}
-                disabled={reviewing || !['Pending', 'Approved'].includes(selectedAudit.status)}
+                disabled={reviewing || !(selectedAudit.status === 'Approved' ? selectedAudit.access?.canArchive : selectedAudit.access?.canReview)}
                 className="flex items-center justify-center gap-3 py-4 bg-indigo-600 text-white text-xs font-bold uppercase tracking-widest rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-900/10 active:scale-95"
               >
                 <CheckCircle2 size={16} className="shrink-0" /> {selectedAudit.status === 'Approved' ? 'Archive' : t('audit_portal.approve')}
@@ -222,7 +225,7 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
               <button
                 type="button"
                 onClick={() => submitReview('correction')}
-                disabled={reviewing || selectedAudit.status !== 'Pending' || (!!selectedAudit.templateSnapshot && (!correctionCode || !correctionReason.trim()))}
+                disabled={reviewing || !selectedAudit.access?.canReview || (!!selectedAudit.templateSnapshot && (!correctionCode || !correctionReason.trim()))}
                 className="flex items-center justify-center gap-3 py-4 bg-white border border-amber-200 text-amber-600 text-xs font-bold uppercase tracking-widest rounded-2xl hover:bg-amber-50 transition-all active:scale-95"
               >
                 <AlertTriangle size={16} className="shrink-0" /> {t('audit_portal.correct')}
@@ -230,7 +233,7 @@ export default function AuditPortal({ initialReviewId }: { initialReviewId?: str
               <button
                 type="button"
                 onClick={() => submitReview('rejected')}
-                disabled={reviewing || selectedAudit.status !== 'Pending'}
+                disabled={reviewing || !selectedAudit.access?.canReview}
                 className="flex items-center justify-center gap-3 py-4 bg-white border border-rose-200 text-rose-600 text-xs font-bold uppercase tracking-widest rounded-2xl hover:bg-rose-50 transition-all active:scale-95"
               >
                 <XCircle size={16} className="shrink-0" /> {t('audit_portal.reject')}

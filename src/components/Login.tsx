@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, User, Shield, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { authenticateUser } from '../lib/auth';
 
 function generateCaptcha() {
   return Math.random().toString(36).substring(2, 7).toUpperCase();
@@ -43,12 +42,17 @@ export function Login({ onLogin }: LoginProps) {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    // Read the submitted controls, including browser password-manager autofill.
+    const values = new FormData(e.currentTarget as HTMLFormElement);
+    const submittedUsername = String(values.get('username') || '').trim();
+    const submittedPassword = String(values.get('password') || '');
+    const submittedCaptcha = String(values.get('captcha') || '').trim();
 
-    if (!username || !password) {
+    if (!submittedUsername || !submittedPassword) {
       setError(t('login.error_empty'));
       return;
     }
-    if (captchaInput.toUpperCase() !== captchaCode.toUpperCase()) {
+    if (submittedCaptcha.toUpperCase() !== captchaCode.toUpperCase()) {
       setError(t('login.error_captcha'));
       refreshCaptcha();
       return;
@@ -56,13 +60,13 @@ export function Login({ onLogin }: LoginProps) {
 
     setLoading(true);
     try {
-      const response = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }), signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(t('login.error_invalid'));
+      const response = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: submittedUsername, password: submittedPassword }), signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(t(response.status === 429 ? 'login.error_rate_limited' : response.status === 401 ? 'login.error_invalid' : 'login.error_service'));
       const user = await response.json();
       window.dispatchEvent(new Event('caf-authenticated'));
       onLogin(user);
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Unable to sign in.');
+      setError(error instanceof TypeError || (error instanceof DOMException && ['TimeoutError', 'AbortError'].includes(error.name)) ? t('login.error_network') : error instanceof Error ? error.message : t('login.error_service'));
       refreshCaptcha();
     } finally { setLoading(false); }
   };
@@ -125,6 +129,7 @@ export function Login({ onLogin }: LoginProps) {
                   <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     type="text"
+                    name="username"
                     value={username}
                     onChange={e => setUsername(e.target.value)}
                     placeholder={t('login.username_placeholder')}
@@ -141,6 +146,7 @@ export function Login({ onLogin }: LoginProps) {
                   <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     type="password"
+                    name="password"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -167,6 +173,7 @@ export function Login({ onLogin }: LoginProps) {
                 </div>
                 <input
                   type="text"
+                  name="captcha"
                   value={captchaInput}
                   onChange={e => setCaptchaInput(e.target.value)}
                   placeholder={t('login.captcha_placeholder')}
@@ -194,9 +201,13 @@ export function Login({ onLogin }: LoginProps) {
           <div className="mt-4 bg-white border border-gray-200 rounded-lg p-4">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{t('login.demo_credentials')}</p>
             <div className="space-y-1 text-xs text-gray-600 font-mono">
-              <p>admin / admin123 <span className="text-gray-400 font-sans">(Administrator)</span></p>
-              <p>agent / agent123 <span className="text-gray-400 font-sans">(Agent)</span></p>
-              <p>auditor / auditor123 <span className="text-gray-400 font-sans">(Auditor)</span></p>
+              {(['admin', 'agent', 'auditor'] as const).map(account => (
+                <button key={account} type="button" disabled={loading}
+                  onClick={() => { setUsername(account); setPassword(`${account}123`); setError(''); }}
+                  className="block w-full rounded px-1 py-1 text-left hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500">
+                  {account} / {account}123 <span className="text-gray-400 font-sans">({account === 'admin' ? 'Administrator' : account === 'agent' ? 'Agent' : 'Auditor'})</span>
+                </button>
+              ))}
             </div>
           </div>
 

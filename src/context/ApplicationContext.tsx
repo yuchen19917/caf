@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CustomerApplicationForm } from '../types';
 import { buildCafFromForm, mergeCafCorrection, type CAFFormShape } from '../lib/cafFromForm';
 import type { User } from '../lib/auth';
@@ -36,13 +36,19 @@ export function ApplicationProvider({ children }: { children: React.ReactNode })
   const [cafs, setCafs] = useState<CustomerApplicationForm[]>([]);
   const [archiveEntries, setArchiveEntries] = useState<ArchivedLibraryFile[]>([]);
   const [loading, setLoading] = useState(true);
+  const requestVersion = useRef(0);
 
   const refresh = useCallback(async () => {
+    const version = ++requestVersion.current;
     try {
       const data = await cafApi.getAll();
+      if (version !== requestVersion.current) return;
       setCafs(data.cafs || []);
       setArchiveEntries(data.archiveEntries || []);
     } catch (e) {
+      if (version !== requestVersion.current) return;
+      setCafs([]);
+      setArchiveEntries([]);
       console.error('[CAF] Failed to load from server:', e);
     }
   }, []);
@@ -51,8 +57,10 @@ export function ApplicationProvider({ children }: { children: React.ReactNode })
     setLoading(true);
     refresh().finally(() => setLoading(false));
     const reload = () => { void refresh(); };
+    const clear = () => { requestVersion.current++; setCafs([]); setArchiveEntries([]); };
+    window.addEventListener('caf-signed-out', clear);
     window.addEventListener('caf-authenticated', reload);
-    return () => window.removeEventListener('caf-authenticated', reload);
+    return () => { window.removeEventListener('caf-authenticated', reload); window.removeEventListener('caf-signed-out', clear); };
   }, [refresh]);
 
   const addApplicationFromForm = useCallback(async (form: CAFFormShape, user: User): Promise<CustomerApplicationForm> => {
@@ -95,12 +103,14 @@ export function ApplicationProvider({ children }: { children: React.ReactNode })
     const result = await cafApi.archive(cafId);
     setCafs(s => s.map(c => c.id === cafId ? result.caf : c));
     if (result.entry) setArchiveEntries(s => [result.entry, ...s]);
-  }, []);
+    await refresh();
+  }, [refresh]);
 
   const approveCAF = useCallback(async (cafId: string): Promise<void> => {
     const updated = await cafApi.approve(cafId);
     setCafs(previous => previous.map(caf => caf.id === cafId ? updated : caf));
-  }, []);
+    await refresh();
+  }, [refresh]);
 
   const rejectCAF = useCallback(async (cafId: string): Promise<void> => {
     const updated = await cafApi.update(cafId, { status: 'Rejected' });
@@ -120,7 +130,7 @@ export function ApplicationProvider({ children }: { children: React.ReactNode })
   const getFilteredCAFs = useCallback((user: User | null): CustomerApplicationForm[] => {
     if (!user) return [];
     if (user.role === 'admin' || user.role === 'auditor') return cafs;
-    return cafs.filter(c => c.createdBy === user.id || c.createdByUsername === user.username);
+    return cafs.filter(c => c.createdBy === user.id);
   }, [cafs]);
 
   const value = useMemo(

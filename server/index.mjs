@@ -31,10 +31,11 @@ const serializeWrite = handler => (req, res, next) => {
   result.catch(next);
 };
 
-installOperations(app, { readJson, writeJson, ensureCafs, serializeWrite, dataDir: DATA_DIR, seedUsers: [] });
-const documentSecurity = installDocumentServices(app, { readJson, writeJson, dataDir: DATA_DIR, serializeWrite });
+const applicationSecurity = installOperations(app, { readJson, writeJson, ensureCafs, serializeWrite, dataDir: DATA_DIR, seedUsers: [] });
+const documentSecurity = installDocumentServices(app, { readJson, writeJson, dataDir: DATA_DIR, serializeWrite, scopedApplication: applicationSecurity.scopedApplication });
 // Uploaded evidence must be available to reviewers on other devices and accounts.
 app.post('/api/files', async (req, res) => {
+  if (!['admin', 'agent'].includes(req.actor.role)) return res.status(403).json({ error: 'Upload access denied.' });
   try {
     const { name, type, size, data, category } = req.body ?? {};
     if (typeof name !== 'string' || !name.trim() || name.length > 255 ||
@@ -66,6 +67,8 @@ app.get('/api/files/:id', async (req, res) => {
 
 app.delete('/api/files/:id', async (req, res) => {
   if (!/^FILE-[a-f0-9-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: 'Invalid file ID.' });
+  const file = await readJson(path.join('uploads', `${req.params.id}.json`));
+  if (req.actor.role !== 'admin' && !(req.actor.role === 'agent' && file?.uploadedBy === req.actor.id)) return res.status(403).json({ error: 'Attachment access denied.' });
   const store = await readJson('cafs.json');
   if (store?.cafs?.some(caf => caf.documents?.some(doc => doc.fileId === req.params.id))) {
     return res.status(409).json({ error: 'The attachment is used by an application.' });
@@ -471,7 +474,7 @@ app.post('/api/connectivity/:systemId/test', async (req, res) => {
 app.get('/api/stats', async (req, res) => {
   try {
     const store = await ensureCafs();
-    const cafs = store.cafs || [];
+    const cafs = (await Promise.all((store.cafs || []).map(caf => applicationSecurity.scopedApplication(req.actor, caf)))).filter(Boolean);
     res.json({
       total: cafs.length,
       pending: cafs.filter(c => c.status === 'Pending').length,

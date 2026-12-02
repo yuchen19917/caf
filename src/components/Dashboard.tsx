@@ -38,7 +38,7 @@ export default function Dashboard({ user, onNew, onView, onCorrect, onReview, on
   const canCreate = hasPermission(user, 'createCAF');
   const [task, setTask] = useState<Task>(canReview ? 'Pending' : 'Correction');
   const cafs = getFilteredCAFs(user);
-  const pending = cafs.filter(caf => caf.status === 'Pending');
+  const pending = cafs.filter(caf => caf.status === 'Pending' && (!canReview || caf.access?.canReview));
   const corrections = cafs.filter(caf => caf.status === 'Correction' &&
     (caf.createdBy === user.id || caf.createdByUsername === user.username));
   const sorted = [...cafs].sort((a, b) => Date.parse(b.submissionDate) - Date.parse(a.submissionDate));

@@ -77,10 +77,10 @@ export function TemplateCAFForm({ template, initialData, user, onBack }: {
       const extracted: Record<string, string> = {};
       if (simulate) {
         Object.assign(extracted, {
-          fullName: '张志学', idType: 'National ID', idNumber: '230103198602230916',
-          address: '哈尔滨市南岗区人和街75号5单元601户',
-          gender: '男', ethnicity: '汉', dateOfBirth: '1986-02-23',
-          issuingAuthority: '江阴市公安局', validFrom: '2020-08-19', validUntil: '2030-08-19',
+          fullName: 'Zhang Zhixue', idType: 'National ID', idNumber: '230103198602230916',
+          address: 'Room 601, Unit 5, No. 75 Renhe Street, Nangang District, Harbin',
+          gender: 'Male', ethnicity: 'Han', dateOfBirth: '1986-02-23',
+          issuingAuthority: 'Jiangyin Public Security Bureau', validFrom: '2020-08-19', validUntil: '2030-08-19',
         });
       } else {
         for (const file of sources) {

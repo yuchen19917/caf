@@ -10,43 +10,43 @@ import { cn } from '../lib/utils';
 // ── Mock data ────────────────────────────────────────────────────────────────
 
 const SPECTRUM_LICENSES = [
-  { id: 'SL-900', band: '900 MHz', tech: 'GSM / 2G', bw: '2×10 MHz', licenseNo: 'ATRA/SL/900/2022/001', issued: '2022-07-15', expiry: '2027-07-14', status: 'active', region: 'National' },
-  { id: 'SL-1800', band: '1800 MHz', tech: 'GSM / LTE', bw: '2×15 MHz', licenseNo: 'ATRA/SL/1800/2022/002', issued: '2022-07-15', expiry: '2027-07-14', status: 'active', region: 'National' },
-  { id: 'SL-2100', band: '2100 MHz', tech: 'WCDMA / 3G', bw: '2×20 MHz', licenseNo: 'ATRA/SL/2100/2023/003', issued: '2023-12-01', expiry: '2026-11-30', status: 'expiring', region: 'National' },
-  { id: 'SL-3500', band: '3500 MHz', tech: '5G NR (Trial)', bw: '100 MHz', licenseNo: 'ATRA/SL/3500/2025/004', issued: '2025-09-01', expiry: '2026-08-28', status: 'expired', region: 'Kabul, Herat' },
-  { id: 'SL-450', band: '450 MHz', tech: 'Fixed Wireless', bw: '2×5 MHz', licenseNo: 'ATRA/SL/450/2022/005', issued: '2022-03-01', expiry: '2027-02-28', status: 'active', region: 'Rural Zones' },
+  { id: 'SL-900', band: '900 MHz', tech: 'GSM / 2G', bw: '2×10 MHz', licenseNo: 'DEMO-CN/SL/900/2022/001', issued: '2022-07-15', expiry: '2027-07-14', status: 'active', region: 'National' },
+  { id: 'SL-1800', band: '1800 MHz', tech: 'GSM / LTE', bw: '2×15 MHz', licenseNo: 'DEMO-CN/SL/1800/2022/002', issued: '2022-07-15', expiry: '2027-07-14', status: 'active', region: 'National' },
+  { id: 'SL-2100', band: '2100 MHz', tech: 'WCDMA / 3G', bw: '2×20 MHz', licenseNo: 'DEMO-CN/SL/2100/2023/003', issued: '2023-12-01', expiry: '2026-11-30', status: 'expiring', region: 'National' },
+  { id: 'SL-3500', band: '3500 MHz', tech: '5G NR (Trial)', bw: '100 MHz', licenseNo: 'DEMO-CN/SL/3500/2025/004', issued: '2025-09-01', expiry: '2026-08-28', status: 'expired', region: 'Beijing, Guangdong' },
+  { id: 'SL-450', band: '450 MHz', tech: 'Fixed Wireless', bw: '2×5 MHz', licenseNo: 'DEMO-CN/SL/450/2022/005', issued: '2022-03-01', expiry: '2027-02-28', status: 'active', region: 'Rural Zones' },
 ];
 
 const ATRA_FILINGS = [
-  { id: 'AF-001', type: 'Quarterly Spectrum Usage Report', period: 'Q3 2026', due: '2026-10-30', submitted: '2026-10-22', status: 'submitted', ref: 'ATRA/QSR/Q3/2026/ATM' },
-  { id: 'AF-002', type: 'Annual EMF Compliance Report', period: 'FY 2025', due: '2026-09-30', submitted: '2026-09-28', status: 'submitted', ref: 'ATRA/EMF/2025/ATM' },
+  { id: 'AF-001', type: 'Quarterly Spectrum Usage Report', period: 'Q3 2026', due: '2026-10-30', submitted: '2026-10-22', status: 'submitted', ref: 'DEMO-CN/QSR/Q3/2026/ATM' },
+  { id: 'AF-002', type: 'Annual EMF Compliance Report', period: 'FY 2025', due: '2026-09-30', submitted: '2026-09-28', status: 'submitted', ref: 'DEMO-CN/EMF/2025/ATM' },
   { id: 'AF-003', type: 'Subscriber Data Report (Biannual)', period: 'H2 2026', due: '2027-01-31', submitted: null, status: 'pending', ref: null },
   { id: 'AF-004', type: 'QoS Performance Benchmarking', period: 'Q4 2026', due: '2027-01-15', submitted: null, status: 'pending', ref: null },
   { id: 'AF-005', type: 'Network Rollout Progress Report', period: 'H2 2026', due: '2026-12-30', submitted: null, status: 'due_soon', ref: null },
   { id: 'AF-006', type: 'Spectrum License Renewal Application', period: '2100 MHz Band', due: '2026-08-28', submitted: null, status: 'overdue', ref: null },
   { id: 'AF-007', type: 'Interconnection Agreement Filing', period: 'Q4 2026', due: '2027-02-01', submitted: null, status: 'pending', ref: null },
-  { id: 'AF-008', type: 'Universal Service Fund Contribution Report', period: 'FY 2025', due: '2026-09-30', submitted: '2026-09-29', status: 'submitted', ref: 'ATRA/USF/2025/ATM' },
+  { id: 'AF-008', type: 'Universal Service Fund Contribution Report', period: 'FY 2025', due: '2026-09-30', submitted: '2026-09-29', status: 'submitted', ref: 'DEMO-CN/USF/2025/ATM' },
 ];
 
 const ROW_PERMITS = [
-  { id: 'ROW-KBL-001', province: 'Kabul', authority: 'Kabul City Municipality', permitNo: 'KBL/ROW/2023/047', type: 'Underground OFC', km: 42.5, issued: '2023-11-10', expiry: '2028-11-09', status: 'active' },
-  { id: 'ROW-KBL-002', province: 'Kabul', authority: 'Kabul Airport Authority', permitNo: 'KBL-AA/ROW/2024/011', type: 'Aerial Cable', km: 3.2, issued: '2024-08-14', expiry: '2026-12-15', status: 'expiring' },
-  { id: 'ROW-KDR-001', province: 'Kandahar', authority: 'Kandahar City Council', permitNo: 'KDR/ROW/2023/033', type: 'Underground OFC', km: 28.0, issued: '2023-05-01', expiry: '2026-04-30', status: 'expired' },
-  { id: 'ROW-HRT-001', province: 'Herat', authority: 'Herat Municipality', permitNo: 'HRT/ROW/2024/019', type: 'Underground OFC', km: 35.8, issued: '2024-12-20', expiry: '2029-12-19', status: 'active' },
-  { id: 'ROW-MZR-001', province: 'Mazar-i-Sharif', authority: 'Balkh Province Authority', permitNo: 'MZR/ROW/2024/025', type: 'Microwave Corridor', km: 120.0, issued: '2024-03-15', expiry: '2027-03-14', status: 'active' },
-  { id: 'ROW-JLB-001', province: 'Jalalabad', authority: 'Nangarhar Province DPW', permitNo: 'JLB/ROW/2024/007', type: 'Underground OFC', km: 18.5, issued: '2024-07-08', expiry: '2027-07-07', status: 'active' },
-  { id: 'ROW-KND-001', province: 'Kunduz', authority: 'Kunduz Municipality', permitNo: 'KND/ROW/2025/003', type: 'Underground OFC', km: 12.0, issued: '2025-10-01', expiry: '2030-09-30', status: 'active' },
+  { id: 'ROW-BJ-001', province: 'Beijing', authority: 'Chaoyang District Construction Office', permitNo: 'BJ/ROW/2023/047', type: 'Underground OFC', km: 42.5, issued: '2023-11-10', expiry: '2028-11-09', status: 'active' },
+  { id: 'ROW-BJ-002', province: 'Beijing', authority: 'Beijing Airport Area Property Office', permitNo: 'BJ-AA/ROW/2024/011', type: 'Aerial Cable', km: 3.2, issued: '2024-08-14', expiry: '2026-12-15', status: 'expiring' },
+  { id: 'ROW-SH-001', province: 'Shanghai', authority: 'Pudong District Construction Office', permitNo: 'SH/ROW/2023/033', type: 'Underground OFC', km: 28.0, issued: '2023-05-01', expiry: '2026-04-30', status: 'expired' },
+  { id: 'ROW-GZ-001', province: 'Guangdong', authority: 'Guangzhou Construction Office', permitNo: 'GZ/ROW/2024/019', type: 'Underground OFC', km: 35.8, issued: '2024-12-20', expiry: '2029-12-19', status: 'active' },
+  { id: 'ROW-SZ-001', province: 'Guangdong', authority: 'Shenzhen Infrastructure Office', permitNo: 'SZ/ROW/2024/025', type: 'Microwave Corridor', km: 120.0, issued: '2024-03-15', expiry: '2027-03-14', status: 'active' },
+  { id: 'ROW-HZ-001', province: 'Zhejiang', authority: 'Hangzhou Construction Office', permitNo: 'HZ/ROW/2024/007', type: 'Underground OFC', km: 18.5, issued: '2024-07-08', expiry: '2027-07-07', status: 'active' },
+  { id: 'ROW-NJ-001', province: 'Jiangsu', authority: 'Nanjing Construction Office', permitNo: 'NJ/ROW/2025/003', type: 'Underground OFC', km: 12.0, issued: '2025-10-01', expiry: '2030-09-30', status: 'active' },
 ];
 
 const EMF_CERTS = [
-  { id: 'EMF-KBL-01', siteId: 'ATM-KBL-001', site: 'Kabul Central Tower', province: 'Kabul', certNo: 'ATRA/EMF/KBL/2025/001', issued: '2025-07-10', expiry: '2026-07-09', status: 'expired', eirp: 43.2 },
-  { id: 'EMF-KBL-02', siteId: 'ATM-KBL-002', site: 'Wazir Akbar Khan BTS', province: 'Kabul', certNo: 'ATRA/EMF/KBL/2025/002', issued: '2025-09-01', expiry: '2026-08-28', status: 'expired', eirp: 41.8 },
-  { id: 'EMF-KBL-03', siteId: 'ATM-KBL-003', site: 'Karte Char Node', province: 'Kabul', certNo: 'ATRA/EMF/KBL/2026/003', issued: '2026-07-15', expiry: '2027-07-14', status: 'active', eirp: 40.5 },
-  { id: 'EMF-KDR-01', siteId: 'ATM-KDR-001', site: 'Kandahar Main Tower', province: 'Kandahar', certNo: 'ATRA/EMF/KDR/2026/004', issued: '2026-02-20', expiry: '2027-02-19', status: 'active', eirp: 44.1 },
-  { id: 'EMF-HRT-01', siteId: 'ATM-HRT-001', site: 'Herat City BTS', province: 'Herat', certNo: 'ATRA/EMF/HRT/2026/005', issued: '2026-08-01', expiry: '2027-07-31', status: 'active', eirp: 42.3 },
-  { id: 'EMF-MZR-01', siteId: 'ATM-MZR-001', site: 'Mazar-i-Sharif Central', province: 'Mazar-i-Sharif', certNo: 'ATRA/EMF/MZR/2026/006', issued: '2026-05-01', expiry: '2026-11-25', status: 'expiring', eirp: 43.8 },
-  { id: 'EMF-JLB-01', siteId: 'ATM-JLB-001', site: 'Jalalabad City Tower', province: 'Jalalabad', certNo: 'ATRA/EMF/JLB/2026/007', issued: '2026-09-10', expiry: '2027-09-09', status: 'active', eirp: 42.0 },
-  { id: 'EMF-KND-01', siteId: 'ATM-KND-001', site: 'Kunduz North BTS', province: 'Kunduz', certNo: 'ATRA/EMF/KND/2026/008', issued: '2026-08-20', expiry: '2027-08-19', status: 'active', eirp: 41.5 },
+  { id: 'EMF-BJ-01', siteId: 'ASIAINFO-BJ-001', site: 'Chaoyang Central Tower', province: 'Beijing', certNo: 'DEMO-CN/EMF/BJ/2025/001', issued: '2025-07-10', expiry: '2026-07-09', status: 'expired', eirp: 43.2 },
+  { id: 'EMF-BJ-02', siteId: 'ASIAINFO-BJ-002', site: 'Wangjing Rooftop BTS', province: 'Beijing', certNo: 'DEMO-CN/EMF/BJ/2025/002', issued: '2025-09-01', expiry: '2026-08-28', status: 'expired', eirp: 41.8 },
+  { id: 'EMF-BJ-03', siteId: 'ASIAINFO-BJ-003', site: 'Zhongguancun Network Node', province: 'Beijing', certNo: 'DEMO-CN/EMF/BJ/2026/003', issued: '2026-07-15', expiry: '2027-07-14', status: 'active', eirp: 40.5 },
+  { id: 'EMF-SH-01', siteId: 'ASIAINFO-SH-001', site: 'Pudong Central Tower', province: 'Shanghai', certNo: 'DEMO-CN/EMF/SH/2026/004', issued: '2026-02-20', expiry: '2027-02-19', status: 'active', eirp: 44.1 },
+  { id: 'EMF-GZ-01', siteId: 'ASIAINFO-GZ-001', site: 'Tianhe City BTS', province: 'Guangdong', certNo: 'DEMO-CN/EMF/GZ/2026/005', issued: '2026-08-01', expiry: '2027-07-31', status: 'active', eirp: 42.3 },
+  { id: 'EMF-SZ-01', siteId: 'ASIAINFO-SZ-001', site: 'Nanshan Science Park Tower', province: 'Guangdong', certNo: 'DEMO-CN/EMF/SZ/2026/006', issued: '2026-05-01', expiry: '2026-11-25', status: 'expiring', eirp: 43.8 },
+  { id: 'EMF-HZ-01', siteId: 'ASIAINFO-HZ-001', site: 'Binjiang City Tower', province: 'Zhejiang', certNo: 'DEMO-CN/EMF/HZ/2026/007', issued: '2026-09-10', expiry: '2027-09-09', status: 'active', eirp: 42.0 },
+  { id: 'EMF-NJ-01', siteId: 'ASIAINFO-NJ-001', site: 'Jiangning North BTS', province: 'Jiangsu', certNo: 'DEMO-CN/EMF/NJ/2026/008', issued: '2026-08-20', expiry: '2027-08-19', status: 'active', eirp: 41.5 },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -94,7 +94,7 @@ function FilingStatusBadge({ status }: { status: string }) {
 const TABS = [
   { id: 'overview',  label: 'Overview' },
   { id: 'spectrum',  label: 'Spectrum Licenses' },
-  { id: 'filings',   label: 'ATRA Filings' },
+  { id: 'filings',   label: 'Regulatory Filings' },
   { id: 'row',       label: 'RoW Permits' },
   { id: 'emf',       label: 'EMF Certificates' },
 ];
@@ -120,11 +120,11 @@ export function ComplianceRegistry() {
       <div className="flex items-center justify-between pb-1">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Compliance Registry</h2>
-          <p className="text-sm text-gray-500 mt-0.5">AsiaInfo DMS · ATRA Regulatory & License Compliance</p>
+          <p className="text-sm text-gray-500 mt-0.5">AsiaInfo DMS · Regulatory & License Compliance</p>
         </div>
         <div className="flex items-center gap-2">
           <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-gray-600 border border-gray-200 rounded hover:bg-gray-50 transition-colors">
-            <RefreshCw size={11} /> Sync ATRA Portal
+            <RefreshCw size={11} /> Sync Regulatory Portal
           </button>
           <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors">
             <Download size={11} /> Export Report
@@ -211,7 +211,7 @@ function OverviewTab() {
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Compliance Health by Category</p>
           {[
             { label: 'Spectrum Licenses', data: SPECTRUM_LICENSES, field: 'status' as const },
-            { label: 'ATRA Filings', data: ATRA_FILINGS.map(f => ({ status: f.status === 'submitted' ? 'active' : f.status === 'overdue' ? 'expired' : 'pending' })), field: 'status' as const },
+            { label: 'Regulatory Filings', data: ATRA_FILINGS.map(f => ({ status: f.status === 'submitted' ? 'active' : f.status === 'overdue' ? 'expired' : 'pending' })), field: 'status' as const },
             { label: 'RoW Permits', data: ROW_PERMITS, field: 'status' as const },
             { label: 'EMF Certificates', data: EMF_CERTS, field: 'status' as const },
           ].map(({ label, data }) => {

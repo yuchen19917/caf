@@ -89,7 +89,10 @@ const resources = {
         "demo_credentials": "Demo Credentials",
         "error_empty": "Please enter your username and password.",
         "error_captcha": "Captcha does not match. Please try again.",
-        "error_invalid": "Invalid username or password."
+        "error_invalid": "Invalid username or password.",
+        "error_rate_limited": "Too many failed attempts. Please retry after 15 minutes.",
+        "error_service": "The sign-in service is unavailable. Please try again shortly.",
+        "error_network": "Unable to reach the sign-in service. Check your connection and try again."
       },
       "caf_list": {
         "title": "Customer Registry",
@@ -1053,7 +1056,10 @@ const resources = {
         "demo_credentials": "اطلاعات نمایشی",
         "error_empty": "لطفاً نام کاربری و رمز عبور را وارد کنید.",
         "error_captcha": "کد امنیتی مطابقت ندارد. لطفاً دوباره تلاش کنید.",
-        "error_invalid": "نام کاربری یا رمز عبور اشتباه است."
+        "error_invalid": "نام کاربری یا رمز عبور اشتباه است.",
+        "error_rate_limited": "تلاش‌های ناموفق بیش از حد است. پس از ۱۵ دقیقه دوباره تلاش کنید.",
+        "error_service": "سرویس ورود در دسترس نیست. کمی بعد دوباره تلاش کنید.",
+        "error_network": "ارتباط با سرویس ورود برقرار نشد. اتصال شبکه را بررسی کنید."
       },
       "caf_list": {
         "title": "ثبت مشتریان",

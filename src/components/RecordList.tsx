@@ -9,6 +9,7 @@ export interface RecordFilter<T> {
 }
 
 export function RecordList<T>({ rows, columns, search, filters = [], renderRow }: {
+  key?: string;
   rows: readonly T[];
   columns: string[];
   search?: (row: T) => readonly (string | number | null | undefined)[];

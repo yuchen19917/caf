@@ -1,4 +1,5 @@
 import { FulfillmentPanel } from './components/FulfillmentPanel';
+import { systemText } from './lib/systemText';
 import { getSeedAttachment, loadAttachment } from './lib/attachmentFile';
 import type { CustomerApplicationForm, Document } from './types';
 import { systemPages, type SystemPage } from './lib/systemPages';
@@ -139,6 +140,12 @@ function AppShell() {
     onReview={id => { setReviewId(id); setActiveTab('audit'); }}
     onApplications={filter => { setApplicationShortcut(filter); setActiveTab('applications'); }} />;
   const renderContent = () => {
+    const required: Record<string, Parameters<typeof hasPermission>[1]> = {
+      dashboard: 'viewDashboard', applications: 'viewCAF', 'new-caf': 'createCAF',
+      documents: 'viewDocuments', templates: 'viewTemplates', audit: 'viewAuditQueue',
+      integrations: 'viewIntegrations', compliance: 'viewCompliance', 'site-registry': 'viewSiteRegistry', contracts: 'viewContracts',
+    };
+    if (required[activeTab] && !hasPermission(user, required[activeTab])) return <p role="alert">Access denied.</p>;
     if (systemPage && hasPermission(user, 'manageUsers')) {
       return <SystemManagement category={systemPage} onNavigate={page => setActiveTab(systemPages[page])} />;
     }
@@ -205,7 +212,7 @@ function AppShell() {
         setActiveTab={changeTab}
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
-        onLogout={() => { fetch('/api/auth/logout', {method:'POST'}); setUser(null); setActiveTab('dashboard'); setViewingCAF(null); }}
+        onLogout={() => { fetch('/api/auth/logout', {method:'POST'}); window.dispatchEvent(new Event('caf-signed-out')); setUser(null); setActiveTab('dashboard'); setViewingCAF(null); }}
         user={user}
       />
 
@@ -292,6 +299,8 @@ function AppShell() {
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1"><p className="text-xs font-bold text-slate-400 uppercase">MSISDN</p><p className="text-sm font-semibold">{viewingCAF.msisdn || '—'}</p></div>
+                  <div className="space-y-1"><p className="text-xs font-bold text-slate-400 uppercase">{systemText('Initiator')}</p><p className="text-sm font-semibold">{viewingCAF.createdByName || viewingCAF.createdByUsername || '—'} {viewingCAF.createdByUsername && `(${viewingCAF.createdByUsername})`}</p></div>
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-slate-400 uppercase">{t('app_shell.full_name')}</p>
                     <p className="text-sm font-semibold text-slate-800">{viewingCAF.fullName}</p>

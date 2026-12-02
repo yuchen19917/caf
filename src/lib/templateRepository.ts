@@ -52,16 +52,11 @@ export function hydrateTerms(t: CAFTemplate): CAFTemplate {
 }
 
 export async function syncTemplates(): Promise<CAFTemplate[]> {
-  const local = loadTemplates();
   const remote = (await templateApi.getAll()).templates.map(hydrateTerms);
-  const remoteIds = new Set(remote.map(template => template.id));
-  const seedIds = new Set(getSeedTemplates().map(template => template.id));
-  const missingCustom = local.filter(template => !remoteIds.has(template.id) && !seedIds.has(template.id));
-  const created = await Promise.all(missingCustom.map(template => templateApi.create(template)));
-  const bundled = getSeedTemplates().filter(template => !remoteIds.has(template.id));
-  const merged = [...created.map(hydrateTerms), ...remote, ...bundled];
-  saveTemplates(merged);
-  return merged;
+  // The server returns the catalog permitted for the current session.
+  // Never merge another account's cached drafts or silently republish local rows.
+  saveTemplates(remote);
+  return remote;
 }
 
 /** Normalized seed from `data/template_data.json` (full-page CAF blueprint expanded). */

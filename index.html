@@ -7,7 +7,19 @@
     <title>AsiaInfo CAF System</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="startup-status" role="status" style="padding:48px;font:16px system-ui;color:#334155">Loading AsiaInfo CAF...</div></div>
+    <script>
+      window.setTimeout(function () {
+        var status = document.getElementById('startup-status');
+        if (!status) return;
+        status.setAttribute('role', 'alert');
+        status.textContent = 'The application could not finish loading. ';
+        var retry = document.createElement('button');
+        retry.textContent = 'Reload application';
+        retry.addEventListener('click', function () { window.location.reload(); });
+        status.appendChild(retry);
+      }, 20000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

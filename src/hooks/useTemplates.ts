@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadTemplates, saveTemplates, syncTemplates } from '../lib/templateRepository';
+import { saveTemplates, syncTemplates } from '../lib/templateRepository';
 import { templateApi } from '../lib/api';
 import type { CAFTemplate } from '../types';
 
 export function useTemplates() {
-  const [templates, setTemplatesState] = useState<CAFTemplate[]>(() => loadTemplates());
+  const [templates, setTemplatesState] = useState<CAFTemplate[]>([]);
   const current = useRef(templates);
   useEffect(() => {
     let active = true;
     syncTemplates().then(rows => { if (active) { current.current = rows; setTemplatesState(rows); } })
-      .catch(error => console.error('[CAF] Failed to sync templates:', error));
+      .catch(error => { if (active) setTemplatesState([]); console.error('[CAF] Failed to sync templates:', error); });
     return () => { active = false; };
   }, []);
 

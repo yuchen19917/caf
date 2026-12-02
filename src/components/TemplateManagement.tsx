@@ -304,14 +304,14 @@ export function TemplateManagement({ canPublishPrepaid = false }: {
           <p className="text-slate-500 text-sm mt-1 font-medium">{t('templates_page.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={handleOpenCreate}
+          {canPublishPrepaid && <button type="button" onClick={handleOpenCreate}
             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
             <Plus size={15} /> {t('templates_page.create_button')}
-          </button>
+          </button>}
         </div>
       </div>
 
-      <TemplateDirectory templates={templates} categories={categories} onCategoriesChange={saveCategories}
+      <TemplateDirectory templates={templates} categories={categories} canManage={canPublishPrepaid} onCategoriesChange={saveCategories}
         onAssignCategory={(tpl, category) => setTemplates(prev => prev.map(row => row.id === tpl.id ? { ...row, category } : row))}
         onPreview={tpl => { setSelectedTemplate(tpl); setPreviewZoom(1); setIsViewModalOpen(true); setShowPreviewDetails(false); }}
         onEdit={handleOpenEdit}
@@ -539,10 +539,10 @@ export function TemplateManagement({ canPublishPrepaid = false }: {
                     {t('templates_page.preview_details')}
                   </button>
                 )}
-                <button type="button" onClick={() => handleOpenEdit(selectedTemplate)}
+                {canPublishPrepaid && <button type="button" onClick={() => handleOpenEdit(selectedTemplate)}
                   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">
                   <Edit2 size={14} /> {t('templates_page.edit_architecture')}
-                </button>
+                </button>}
                 <button type="button" onClick={closeViewModal} aria-label={t('templates_page.close_view')}
                   className="rounded-lg p-2 text-slate-600 hover:bg-slate-100">
                   <X size={20} />

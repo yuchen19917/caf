@@ -10,6 +10,8 @@ import type { ApplicationShortcut } from './Dashboard';
 import { useApplications } from '../context/ApplicationContext';
 import type { CAFStatus, CustomerApplicationForm } from '../types';
 import { useTranslation } from 'react-i18next';
+import { hasPermission } from '../lib/auth';
+import { systemText } from '../lib/systemText';
 
 interface CAFListProps {
   onNewEntry?: () => void;
@@ -49,15 +51,15 @@ export default function CAFList({ onNewEntry, onView, user, shortcut, onClearSho
           <p className="text-slate-500 text-sm mt-1 font-medium">{t('caf_list.subtitle')}</p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 bg-white border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest text-slate-600 hover:bg-slate-50 shadow-sm transition-all active:scale-95">
+          {hasPermission(user, 'exportData') && <button className="flex items-center gap-2 bg-white border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest text-slate-600 hover:bg-slate-50 shadow-sm transition-all active:scale-95">
             <Download size={14} /> {t('caf_list.export_xls')}
-          </button>
-          <button
+          </button>}
+          {hasPermission(user, 'createCAF') && <button
             onClick={onNewEntry}
             className="flex items-center gap-2 bg-indigo-600 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest text-white hover:bg-indigo-700 shadow-lg shadow-indigo-900/10 transition-all active:scale-95"
           >
             <UserPlus size={14} /> {t('caf_list.new_entry')}
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -70,9 +72,9 @@ export default function CAFList({ onNewEntry, onView, user, shortcut, onClearSho
         </div>
       )}
       <RecordList<CustomerApplicationForm> rows={cafs}
-        columns={[t('caf_list.col_customer'), t('document_library.caf_number'), t('caf_list.col_type'), t('caf_list.col_plan'),
+        columns={[t('caf_list.col_customer'), t('document_library.caf_number'), 'MSISDN', systemText('Initiator'), t('caf_list.col_type'), t('caf_list.col_plan'),
           t('record_list.service'), t('caf_list.col_submitted'), t('caf_list.col_status'), t('templates_page.table_actions')]}
-        search={caf => [caf.fullName, caf.id, caf.planName, caf.serviceType, caf.contactNumber]}
+        search={caf => [caf.fullName, caf.id, caf.msisdn, caf.createdByName, caf.createdByUsername, caf.planName, caf.serviceType, caf.contactNumber]}
         filters={[
           { label: t('templates_page.filter_customer'), value: caf => caf.customerType },
           { label: t('caf_list.col_status'), value: caf => caf.status },
@@ -81,6 +83,8 @@ export default function CAFList({ onNewEntry, onView, user, shortcut, onClearSho
                 <tr key={caf.id} className="hover:bg-indigo-50/20 transition-colors group cursor-pointer">
                   <td className="font-semibold text-slate-800">{caf.fullName}</td>
                   <td className="text-xs text-slate-600">{caf.id}</td>
+                  <td className="whitespace-nowrap text-xs">{caf.msisdn || '—'}</td>
+                  <td><span className="block text-xs font-medium">{caf.createdByName || caf.createdByUsername || '—'}</span><span className="text-xs text-slate-400">{caf.createdByUsername}</span></td>
                   <td className="px-6 py-5">
                     <span className={cn(
                       "text-[9px] font-extrabold uppercase px-2 py-0.5 rounded tracking-widest ring-1 ring-inset",

@@ -1,4 +1,5 @@
 import { systemText } from '../lib/systemText';
+import { hasPermission } from '../lib/auth';
 import { getSeedAttachment } from '../lib/attachmentFile';
 import { PreviewDrawer } from './PreviewDrawer';
 import { RecordList } from './RecordList';
@@ -598,7 +599,7 @@ export default function DocumentLibrary({ user }: { user: any }) {
               >
                 {t('document_library.close')}
               </button>
-              {detailTab === 'file' && previewFile && user?.permissions?.downloadDocuments && <button type="button"
+              {detailTab === 'file' && previewFile && hasPermission(user, 'downloadDocuments') && <button type="button"
                 onClick={() => fileStorage.downloadFile(previewFile)}
                 className="px-5 py-2.5 bg-emerald-600 rounded-xl text-xs font-bold uppercase tracking-widest text-white hover:bg-emerald-700 transition-all">
                 <Download size={14} className="inline mr-2" />
